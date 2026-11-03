@@ -465,9 +465,19 @@ Presentation loads as base variables, structural CSS, color anchors, then
 theme overrides. Applications can collect structural CSS from declared root
 dependencies instead of loading the complete artifact.
 
+The [authoring convention and custom-component example](../packages/capillary-ui/docs/application-composition-guide.md#component-first-authoring)
+cover reuse of matching components and encouraged application-owned groupings
+or semantic/UI responsibilities. The
+[theme-language reference](../packages/capillary-ui/themes/README.md#theme-language-for-component-authors)
+documents public roles, value kinds and overrides. Application-defined `static css`
+still requires dependency collection when the complete built-in stylesheet is loaded.
+
 Built-in theme options are `capillary`, `shiny`, `soft`, `white`, and `minimal`.
-Capillary is a fixed light card treatment; Minimal is adaptive; the remaining
-themes are fixed light treatments. Theme surfaces, text, borders, and fills
+Capillary is a fixed light card treatment. All distributed theme CSS is currently
+light-only; Minimal's option metadata still reports adaptive capability despite
+its light-only stylesheet, as documented in the
+[theme contract](../packages/capillary-ui/themes/README.md#theme-files).
+Theme surfaces, text, borders, and fills
 derive from palette or shared UI roles; neutral black/white gloss and shadow
 overlays remain literal by design.
 

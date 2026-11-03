@@ -10,8 +10,19 @@ Applications own task meaning, validation and persistence; Capillary UI owns
 presentation and browser lifecycle; Capillary owns reactive and async state.
 For interactive markup, use the component-first rule: reuse a matching
 framework or application component before recreating its behavior in raw
-elements. Native semantic document content remains welcome; see the composition
-guide for the extraction threshold.
+elements. Custom components are encouraged for reusable groupings and unmet
+semantic/UI needs, including meaningful first-use responsibilities; see the
+[authoring convention](application-composition-guide.md#component-first-authoring)
+and [complete example](application-composition-guide.md#write-a-custom-component).
+Native semantic document content remains welcome.
+
+When a custom component composes a built-in control, let that control retain
+its keyboard/focus, validation and feedback behavior through its public props.
+When the custom component owns a new interaction, it also owns its accessible
+name, native/ARIA state, keyboard operation, focus transitions, scoped busy/error
+presentation and lifecycle cleanup. Follow the same rules below rather than
+adding click-only markup or a second operation lifecycle. Match its presentation
+to the public [theme language](../themes/README.md#theme-language-for-component-authors).
 
 ## Render progressively and keep independent controls usable
 
@@ -78,7 +89,10 @@ Independently mounted views may still need their own root. Preserve intentional
 monospace code and source text.
 
 Structural CSS is a separate input. Use the root's transitive `dependencies`
-and `mountCapillaryUiApp()` to collect it, or import `styles/structural.css`.
+and `mountCapillaryUiApp()` to collect it. The complete `styles/structural.css`
+can supply built-in CSS, but custom components' `static css` still requires
+collection through their declared dependencies; importing the complete file
+cannot supply application-defined rules.
 If a contextual surface is mounted elsewhere in the document, retain a theme
 boundary around it; DOM inheritance does not cross unrelated mounting roots.
 Do not repair a missing root with scattered application font declarations.

@@ -4,6 +4,11 @@ These guidelines describe a recommended source layout for applications built wit
 
 For deciding how screens, components, state lifetimes, and visual layouts fit
 together, see the companion [application composition guide](application-composition-guide.md).
+Its [authoring convention](application-composition-guide.md#component-first-authoring)
+encourages custom components for reusable groupings and meaningful semantic/UI
+responsibilities alongside reuse of matching built-ins. Use the public
+[theme language](../themes/README.md#theme-language-for-component-authors) for
+their presentation.
 
 The main goals are:
 
@@ -309,6 +314,13 @@ The `ScheduleService` knows about schedule queries and their arguments. It shoul
 
 Start feature-specific code inside the feature that needs it.
 
+This includes custom components for a useful control grouping or a UI concept
+the framework does not adequately support. A meaningful first-use component
+belongs here too; it does not need another caller or a framework contribution
+before it can exist. Keep its presentation and interaction contract together,
+including component-owned `static css` and declared dependencies. Application
+theme selection stays in `app/`; shared theme roles guide local styling.
+
 For example:
 
 ```text
@@ -319,6 +331,12 @@ views/
 ```
 
 Do not move `IssueDetails` into `shared/components` merely because another view might eventually use it.
+
+When a component gains a stable responsibility across features, promote it to
+`shared/components` while retaining application ownership of domain data and
+policy. The [custom-component example](application-composition-guide.md#write-a-custom-component)
+shows the implementation and CSS collection; moving a file does not change
+those contracts.
 
 Move code upward only once it has a real broader responsibility.
 

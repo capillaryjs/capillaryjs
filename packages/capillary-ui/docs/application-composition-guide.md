@@ -27,15 +27,24 @@ whose contract matches the task, then for a reusable component already owned by
 the application. Use that component rather than rebuilding its behavior with
 native tags and event handlers. This applies to framework controls, collections,
 layout and application-specific components alike. A component may still render
-native elements internally; component-first describes application composition,
-not a ban on semantic HTML.
+native elements internally; the goal is to give each UI responsibility a clear
+owner.
+
+Custom application components are encouraged for reusable control groupings,
+meaningful presentation responsibilities, and custom semantics or UI needs the
+built-ins do not implement or adequately support. Compose existing controls and
+layout primitives inside them where those contracts fit. A substantial or
+semantically useful component can deserve an owner at its first use; you do
+not need a second caller before creating it. Extending a built-in component is
+another option when a missing capability belongs in the general framework,
+not a prerequisite for writing an application component.
 
 Use native semantic elements directly for document content and structure when
 they express the meaning and no component owns the task. Static headings,
 paragraphs, lists, details/summary, landmarks, and semantic containers do not
-need wrappers simply to satisfy this rule. A clear capability gap is a reason
-to compose an application component or extend the framework component before
-adding a one-off interaction implementation.
+need wrappers simply to satisfy this rule. Custom components may also implement
+native markup when that is the appropriate semantic or interaction foundation;
+their owners then retain the relevant accessibility and lifecycle duties.
 
 Extract repeated nontrivial behavior—such as keyboard/focus handling,
 selection, accessibility, validation, busy/error feedback, or lifecycle—when it
@@ -48,9 +57,106 @@ When using a component, preserve its actual contract: declare it in the owning
 component's dependencies, pass its controlled value/command through the public
 props, and let the selected theme provide the overall visual treatment.
 
+An application can link to this section as its authoring convention: reuse
+matching framework/project components, create components for useful new
+responsibilities, keep semantic document content readable, and express custom
+presentation through the public
+[theme language](../themes/README.md#theme-language-for-component-authors).
+
 The [workbench recipes](workbench-composition-guide.md) apply these contracts to
 buffered editors, command menus, contextual feedback, collapsible panes and
 direct manipulation.
+
+### Write a custom component
+
+This complete example gives an application-specific record summary a named
+component while leaving action behavior with `Button`. It uses semantic
+heading/prose content, inherits typography from the app root, and consumes
+theme roles instead of copying a built-in's internal styles.
+
+```tsx
+import {
+    Button,
+    CapillaryUiApp,
+    Component,
+    createCapillaryUiRuntime,
+    css,
+    mountCapillaryUiApp,
+} from '@capillaryjs/capillary-ui'
+import type {ComponentProps} from '@capillaryjs/capillary-ui'
+import '@capillaryjs/capillary-ui/themes/base.css'
+import '@capillaryjs/capillary-ui/colors/iceblue/colors.css'
+import '@capillaryjs/capillary-ui/themes/shiny/theme.css'
+
+interface RecordSummaryProps extends ComponentProps {
+    title: string
+    summary: string
+    onOpen: () => void
+}
+
+class RecordSummary extends Component<RecordSummaryProps> {
+    render() {
+        const Host = this.Host
+        return <Host>
+            <h2>{this.props.title}</h2>
+            <p>{this.props.summary}</p>
+            <Button label="Open record" onClick={this.props.onOpen} />
+        </Host>
+    }
+
+    static override hostName = 'recordsummary'
+    static override dependencies = [Button]
+    static override css = css`
+        & {
+            display: block;
+            padding: var(--space-md);
+            background: var(--app-record-summary-background, var(--panel-background));
+            color: var(--panel-color);
+            border: var(--panel-border);
+            border-radius: var(--panel-radius);
+        }
+        & > h2 { margin: 0 0 var(--space-sm); }
+        & > p { margin: 0 0 var(--space-md); }
+    `
+}
+
+class RecordsApp extends CapillaryUiApp {
+    protected override renderContent() {
+        return <RecordSummary
+            title="Delivery 1042"
+            summary="Ready for review"
+            onOpen={() => { window.location.hash = 'records/1042' }}
+        />
+    }
+
+    static override dependencies = [RecordSummary]
+}
+
+const runtime = createCapillaryUiRuntime()
+mountCapillaryUiApp(runtime, RecordsApp, document.body)
+```
+
+Choose a host stem unique among the application's components. Its `&` selector
+resolves to the fixed `cap-recordsummary` host. The native heading and paragraph
+express content; the built-in button retains activation, keyboard and focus
+behavior. The sample's copy and hash destination are application policy; a real
+application supplies its own data, localized text and navigation action. Async
+actions should use the existing command/completion and scoped-feedback contracts
+described in the [interaction guide](interaction-design-guide.md).
+
+The root declares `RecordSummary`, which declares `Button`; mounting collects
+their CSS and inherited dependencies. Rendering JSX alone does not declare the
+style dependency graph. Even if an application imports the complete built-in
+`styles/structural.css`, it must still collect its custom components' CSS.
+
+The optional `--app-record-summary-background` is owned by this application and
+falls back to the selected theme's panel role. See
+[value types and customization](../themes/README.md#consume-values-according-to-their-type)
+before introducing an override. Extraction does not make the summary an island,
+scroll container or shared state owner; the surrounding composition decides
+those boundaries. Keep this component beside its feature until broader reuse
+justifies promotion, as described in the
+[repository layout guide](application-layout-guide.md#promote-logic-only-when-it-is-genuinely-shared).
 
 ## 1. Start with workflows and relationships
 
@@ -893,8 +999,11 @@ places it inside a Capillary UI-owned component contract. Share application CSS 
 meaningful traits rather than extracting components solely to attach a class.
 Components own their structural presentation; themes and palette assets supply
 the chosen visual treatment. Follow the
-[styling contract](../README.md#styling-contract) rather than duplicating
-internal component styles in every screen.
+[theme-language reference](../themes/README.md#theme-language-for-component-authors)
+for available roles, value types and overrides, and the
+[styling contract](../README.md#styling-contract) for loading. Custom components
+should consume those roles rather than duplicate internal component styles in
+every screen.
 
 Development controls are another application-owned boundary. If an app provides
 forced loading, disabled, or validation states for testing, apply them to the

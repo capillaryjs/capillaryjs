@@ -10,6 +10,15 @@ and [interaction rules](interaction-design-guide.md). Component contracts and
 imports are in the [reference](../README.md#component-reference). Names such as
 Navigator, Workspace and Review below stand for application components.
 
+Such custom components are encouraged: give reusable control groupings and
+application-specific semantics a clear owner, composing existing primitives
+where their contracts fit. Meaningful first-use components are valid too. Follow
+the [authoring convention and example](application-composition-guide.md#component-first-authoring)
+for boundaries and dependencies, and the
+[theme-language reference](../themes/README.md#theme-language-for-component-authors)
+for compatible custom styling. A custom workbench component does not by itself
+establish another island or take ownership of application state.
+
 ## Arrange persistent regions deliberately
 
 Keep the complete interface inside the intended CapillaryUiApp typography/theme

@@ -50,10 +50,15 @@ Application authors follow a component-first rule: reuse an existing Capillary U
 or project component when it provides the needed interaction and presentation
 contract. Do not rebuild the same validation, keyboard/focus, selection,
 accessibility, busy/error, or lifecycle behavior in raw markup without a concrete
-gap. Native semantic elements remain appropriate for document structure and
-content, and are the normal implementation inside Capillary UI components. See
-the [application composition guide](docs/application-composition-guide.md) for
-the practical reuse and extraction threshold.
+gap. Create custom application components for reusable control groupings and
+meaningful semantic/UI needs the built-ins do not adequately support; a useful
+first-use responsibility can justify a component immediately. Compose matching
+existing controls inside them. Native semantic elements remain appropriate for
+document structure, content and component implementations. See the
+[authoring convention](docs/application-composition-guide.md#component-first-authoring)
+for the reuse/extraction threshold and a complete custom-component example.
+Use the public [theme language](themes/README.md#theme-language-for-component-authors)
+to keep custom presentation consistent with the selected theme.
 
 The [interaction design guide](docs/interaction-design-guide.md) covers complete
 theme boundaries, buttons versus widget interactions, direct manipulation,
@@ -295,6 +300,12 @@ Native-root components render their native element directly. Capillary UI-create
 has `data-cap` for diagnostics, but component styling uses the owning host,
 native/ARIA state, fixed part elements, and meaningful traits rather than data
 attributes as routine CSS hooks.
+
+The [complete application example](docs/application-composition-guide.md#write-a-custom-component)
+shows a custom host, built-in control, public theme variables and transitive
+style dependencies together. The complete built-in structural stylesheet cannot
+include app-owned `static css`; declare those components in the root dependency
+graph and collect their styles even when using that stylesheet.
 
 ## Reactive templates
 
@@ -1226,13 +1237,19 @@ by document order while layered ones would always lose.
 
 The built-in theme options are Capillary, Shiny, Soft, White, and Minimal.
 Capillary is a bright, compact card treatment with restrained elevation and
-palette-primary selections. Minimal is adaptive; the other options are fixed
-light treatments.
+palette-primary selections. All distributed theme stylesheets currently provide
+light treatments. Minimal's option metadata still reports `adaptive`, although
+its CSS is light-only; see the [theme contract](themes/README.md#theme-files).
 
 `capillaryUiThemeVariableCatalog` describes the supported palette and semantic
 variable hierarchy. `findCapillaryUiStylesheetOption`, `replaceCapillaryUiStylesheet`,
 `setCapillaryUiAppearance`, and `getCapillaryUiAppearance` support application-controlled
 runtime selection.
+
+The [theme-language reference](themes/README.md#theme-language-for-component-authors)
+explains practical variable families, value kinds and local override behavior.
+Custom components should consume those public roles through their own CSS;
+reading base or generated structural CSS is optional supporting reference.
 
 ### Line-control sizing
 

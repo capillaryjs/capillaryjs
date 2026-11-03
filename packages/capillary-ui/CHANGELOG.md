@@ -6,6 +6,14 @@ Versioning.
 
 ## Unreleased
 
+### Changed
+
+- Clarify encouraged custom application components alongside component reuse,
+  with a complete typed composition/style-dependency example and linked guidance
+  across the application guides. Expand the theme reference with public variable
+  families, value kinds, fallback and override behavior; document Minimal's
+  light-only CSS and its inconsistent adaptive option metadata.
+
 ## 1.7.0 - 2026-10-23
 
 ### Added
