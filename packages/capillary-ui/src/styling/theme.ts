@@ -260,6 +260,7 @@ export const capillaryUiThemeOptions = Object.freeze([
     themeOption('soft', 'Soft', distributedAssetUrl('themes/soft/theme.css'), 'light'),
     themeOption('white', 'White', distributedAssetUrl('themes/white/theme.css'), 'light'),
     themeOption('minimal', 'Minimal', distributedAssetUrl('themes/minimal/theme.css'), 'adaptive'),
+    themeOption('web', 'Web', distributedAssetUrl('themes/web/theme.css'), 'light'),
 ])
 
 export const capillaryUiColorOptions = Object.freeze([

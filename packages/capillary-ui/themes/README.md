@@ -161,6 +161,7 @@ Published themes are:
 | `soft` | Light | Soft, rounded treatment |
 | `white` | Light | Airy, rounded treatment |
 | `minimal` | Light | Restrained platform-oriented treatment |
+| `web` | Light | Flat, compact treatment with palette-derived surfaces and underline tabs |
 
 The distributed Minimal stylesheet is currently light-only. Its option metadata
 still reports `adaptive`; that metadata does not establish dark appearance

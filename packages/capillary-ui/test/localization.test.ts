@@ -11,6 +11,7 @@ import {
     Dropdown,
     TreeView,
     Toolbar,
+    ThemePicker,
     createCapillaryUiRuntime,
     h,
 } from '../src/index.js'
@@ -172,6 +173,7 @@ describe('Capillary UI runtime localization', () => {
                 messages: {
                     checkboxStateLabel: (label, state) => `${label}, tilstand ${state}`,
                     colorOptionGreenLabel: 'Grøn',
+                    themeOptionWebLabel: 'Web DA',
                     filterModeNeutralLabel: 'neutral DA',
                     tableFilterColumnLabel: (label) => `Filtrer ${label}`,
                     tableSortColumnLabel: (label) => `Sorter ${label}`,
@@ -184,6 +186,8 @@ describe('Capillary UI runtime localization', () => {
             ariaLabel: 'Prioritet',
         }), document.body)
         runtime.mount(new ColorPicker({defaultValue: 'green'}), document.body)
+        runtime.mount(new ThemePicker({defaultValue: 'web'}), document.body)
+        assert.equal(document.querySelector('.cap-theme-picker option[value="web"]')?.textContent, 'Web DA')
         runtime.mount(new DataTable({
             rowKey: 'id',
             columns: [{

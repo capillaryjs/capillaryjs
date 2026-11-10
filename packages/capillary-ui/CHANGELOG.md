@@ -6,6 +6,11 @@ Versioning.
 
 ## Unreleased
 
+### Added
+
+- Add the flat, compact Web theme to the shipped stylesheet catalog and the
+  built-in theme picker.
+
 ### Changed
 
 - Clarify encouraged custom application components alongside component reuse,

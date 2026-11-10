@@ -28,7 +28,7 @@ test('loading emitter modes animate determinate and indeterminate progress examp
     }
 })
 
-for (const theme of ['shiny', 'capillary', 'soft', 'minimal', 'white']) {
+for (const theme of ['shiny', 'capillary', 'soft', 'minimal', 'white', 'web']) {
     test(`${theme}: sidebar and main panel chrome actually paints`, async ({page}, testInfo) => {
         await page.getByRole('combobox', {name: 'Theme', exact: true}).selectOption(theme)
         await page.waitForFunction(theme => {

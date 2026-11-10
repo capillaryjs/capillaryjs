@@ -65,6 +65,7 @@ export interface CapillaryUiMessageOverrides {
     readonly themeOptionCapillaryLabel?: string
     readonly themeOptionMinimalLabel?: string
     readonly themeOptionShinyLabel?: string
+    readonly themeOptionWebLabel?: string
     readonly toolbarLabel?: string
     readonly treeViewEmpty?: string
     readonly treeViewLoadError?: string
@@ -154,6 +155,7 @@ const englishCapillaryUiMessages = Object.freeze({
     themeOptionCapillaryLabel: 'Capillary',
     themeOptionMinimalLabel: 'Minimal',
     themeOptionShinyLabel: 'Shiny',
+    themeOptionWebLabel: 'Web',
     toolbarLabel: 'Actions',
     treeViewEmpty: 'No tree items',
     treeViewLoadError: 'Unable to load tree items',

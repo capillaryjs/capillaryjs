@@ -3,6 +3,7 @@ import capillary from "@capillaryjs/capillary-ui/themes/capillary/theme.css?url"
 import shiny from "@capillaryjs/capillary-ui/themes/shiny/theme.css?url";
 import soft from "@capillaryjs/capillary-ui/themes/soft/theme.css?url";
 import white from "@capillaryjs/capillary-ui/themes/white/theme.css?url";
+import web from "@capillaryjs/capillary-ui/themes/web/theme.css?url";
 import gray from "@capillaryjs/capillary-ui/colors/gray/colors.css?url";
 import green from "@capillaryjs/capillary-ui/colors/green/colors.css?url";
 import iceblue from "@capillaryjs/capillary-ui/colors/iceblue/colors.css?url";
@@ -13,7 +14,7 @@ import red from "@capillaryjs/capillary-ui/colors/red/colors.css?url";
 import yellow from "@capillaryjs/capillary-ui/colors/yellow/colors.css?url";
 
 export const themes = Object.entries({
-    capillary, shiny, soft, white, minimal,
+    capillary, shiny, soft, white, minimal, web,
 }).map(([value, href]) => ({
     value,
     href,

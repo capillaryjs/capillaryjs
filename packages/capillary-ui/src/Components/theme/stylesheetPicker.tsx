@@ -127,6 +127,7 @@ abstract class StylesheetPicker extends Dropdown<string> {
             case 'theme:capillary': return this.capillaryUiMessage('themeOptionCapillaryLabel')
             case 'theme:minimal': return this.capillaryUiMessage('themeOptionMinimalLabel')
             case 'theme:shiny': return this.capillaryUiMessage('themeOptionShinyLabel')
+            case 'theme:web': return this.capillaryUiMessage('themeOptionWebLabel')
             case 'colors:gray': return this.capillaryUiMessage('colorOptionGrayLabel')
             case 'colors:green': return this.capillaryUiMessage('colorOptionGreenLabel')
             case 'colors:iceblue': return this.capillaryUiMessage('colorOptionIceBlueLabel')

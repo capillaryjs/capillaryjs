@@ -905,6 +905,7 @@ describe('four-file styling contract', () => {
                 ['soft', 'light'],
                 ['white', 'light'],
                 ['minimal', 'adaptive'],
+                ['web', 'light'],
             ],
         )
     })

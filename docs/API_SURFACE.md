@@ -392,6 +392,8 @@ default. Fixed messages are strings; parameterized messages have typed function
 signatures. Explicit component label/message props take precedence over the
 runtime defaults.
 
+The built-in Web theme label can be overridden with `themeOptionWebLabel`.
+
 `runtime.localization` is an immutable runtime-local `CapillaryUiLocalization` with
 the canonical `locale` and typed `message(key)` resolver. If localization is
 omitted, messages remain English and Capillary UI-owned `Intl` formatting uses the
