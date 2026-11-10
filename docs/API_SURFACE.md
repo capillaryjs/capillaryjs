@@ -209,6 +209,12 @@ Notable public behavior:
   `appearance="subtle"` gives contextual buttons compact chrome without losing
   their native semantics, focus, error or busy presentation.
   `ariaControls`, `ariaExpanded` and `ariaHasPopup` describe the native opener.
+  The closed `IconName` vocabulary includes generic record/status names `file`,
+  `package`, `code`, `terminal`, `search`, `check`, `warning`, `info`, `error`,
+  alongside the existing action/navigation names. `IconProps.name` is required;
+  unknown names are rejected at runtime as well as by TypeScript. Compose icons
+  with visible text using `TreeView.renderItem`, `Panel.header`, or rich
+  `Tab.label`; applications retain role/state mappings and text meanings.
 - `RouteLink` and routed tabs present their own pending router transition.
   Explicit `busy` can additionally describe application-owned downstream work.
 - `Button.command` declares a native activation, `changeCommand` declares a
@@ -636,3 +642,16 @@ registration can collect just selected dependencies.
 
 See the [DevTools guide](../packages/capillary-devtools/README.md) for budgets,
 privacy, capture limitations, lifecycle, composability, and non-executing replay.
+
+
+### Bounded text comparison
+
+Capillary UI exports `compareText`, `TEXT_COMPARISON_LIMITS`, `TextComparison`,
+`TextSnapshot`, `TextComparisonLimits`, `TextLineEnding`, `TextComparisonLine`,
+`TextSnapshotInfo`, `TextComparisonReason`, `TextComparisonResult`,
+`TextComparisonProps`, and `TextComparisonView`. `compareText` accepts two known
+strings or `{text, complete?}` snapshots plus optional lower budgets and returns
+exact line rows/counts or explicit unavailable/null counts. `TextComparison`
+consumes the result with caller labels and `initialView`; unified/split rendering
+and narrow fallback are local presentation. See the package README for exact
+limits and newline semantics. No I/O or mutation capability exists.

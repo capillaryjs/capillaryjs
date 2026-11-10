@@ -8,6 +8,13 @@ Versioning.
 
 ### Added
 
+- Add bounded `compareText` results and `TextComparison` unified/split read-only
+  presentation, original line numbers, exact newline-aware counts, explicit
+  unavailable reasons, keyboard scrolling and inert text.
+
+- Extend the typed, decorative Icon vocabulary with generic file, package,
+  code/terminal, inspection and status intentions. Preserve native action names,
+  keyboard, disabled/busy behavior and current-color/forced-colors presentation.
 - Add the flat, compact Web theme to the shipped stylesheet catalog and the
   built-in theme picker.
 

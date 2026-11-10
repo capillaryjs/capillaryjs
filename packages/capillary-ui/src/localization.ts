@@ -42,6 +42,22 @@ export interface CapillaryUiMessageOverrides {
     readonly listViewLabel?: string
     readonly listViewLoadError?: string
     readonly listViewLoading?: string
+    readonly textComparisonComplete?: (added: number, removed: number, before: number, after: number) => string
+    readonly textComparisonUnavailable?: (reason: string) => string
+    readonly textComparisonLimits?: (characters: number, lines: number, cells: number) => string
+    readonly textComparisonRegion?: (label: string) => string
+    readonly textComparisonEnding?: (ending: string) => string
+    readonly textComparisonNoNewline?: string
+    readonly textComparisonChange?: string
+    readonly textComparisonText?: string
+    readonly textComparisonView?: string
+    readonly textComparisonUnified?: string
+    readonly textComparisonSplit?: string
+    readonly textComparisonNarrow?: string
+    readonly textComparisonIncompleteInput?: string
+    readonly textComparisonCharacterLimit?: string
+    readonly textComparisonLineLimit?: string
+    readonly textComparisonComputationLimit?: string
     readonly progressInProgress?: string
     readonly panZoomControlsLabel?: string
     readonly panZoomOutLabel?: string
@@ -132,6 +148,22 @@ const englishCapillaryUiMessages = Object.freeze({
     listViewLabel: 'Items',
     listViewLoadError: 'Unable to load items',
     listViewLoading: 'Loading items…',
+    textComparisonComplete: (added: number, removed: number, before: number, after: number) => `Complete comparison: +${added} / −${removed}; ${before} before lines, ${after} after lines. Line endings are compared exactly.`,
+    textComparisonUnavailable: (reason: string) => `Comparison unavailable: ${reason}. Counts and equality are unknown.`,
+    textComparisonLimits: (characters: number, lines: number, cells: number) => `Limits: ${characters} UTF-16 code units and ${lines} lines per input; ${cells} differing-middle comparison cells.`,
+    textComparisonRegion: (label: string) => `${label} text`,
+    textComparisonEnding: (ending: string) => `Line ending: ${ending}`,
+    textComparisonNoNewline: 'No final newline',
+    textComparisonChange: 'Change',
+    textComparisonText: 'Text',
+    textComparisonView: 'Comparison view',
+    textComparisonUnified: 'Unified',
+    textComparisonSplit: 'Split',
+    textComparisonNarrow: 'Unified view shown for this narrow surface; widen to see split view.',
+    textComparisonIncompleteInput: 'incomplete input snapshot',
+    textComparisonCharacterLimit: 'character limit exceeded',
+    textComparisonLineLimit: 'line limit exceeded',
+    textComparisonComputationLimit: 'computation limit exceeded',
     progressInProgress: 'In progress',
     panZoomControlsLabel: 'View controls',
     panZoomOutLabel: 'Zoom out',

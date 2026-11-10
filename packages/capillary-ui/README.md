@@ -989,7 +989,35 @@ contextual action. Icon-only buttons require `ariaLabel`, which also supplies th
 default native title hint; icons remain decorative and visible while busy. Supported
 `IconName` values are `add`, `remove`, `close`, `delete`, `grip`, `pan`, `zoom-in`,
 `zoom-out`, `fit`, `reset`, `refresh`, `undo`, `redo`, `pin`, `connect`, `download`,
-`play`, `pause`, `first`, `previous`, `next`, `up`, `down`, `last`.
+`play`, `pause`, `first`, `previous`, `next`, `up`, `down`, `last`, `file`,
+`package`, `code`, `terminal`, `search`, `check`, `warning`, `info`, `error`.
+The record/status names are generic intentions: applications map their own roles
+to them and supply visible labels. For example, `package` can accompany a source
+snapshot; `search` means inspection rather than the unrelated zoom action. Unknown
+names are rejected by TypeScript and at runtime. Glyphs use local geometric masks,
+inherit current color and font size, and remain decorative in forced colors.
+
+Compose rich tree rows, pane headings and tab labels through their existing APIs;
+the accompanying text provides their accessible name:
+
+```tsx
+import {Icon, Panel, Tab, TabPanel, TreeView} from '@capillaryjs/capillary-ui'
+
+const records = <TreeView label="Files"
+    nodes={[{id: 'notes', label: 'notes.txt', textValue: 'notes.txt'}]}
+    renderItem={node => <><Icon name="file" /> <span>{node.label}</span></>} />
+const heading = <Panel header={<><Icon name="package" /> Source snapshot</>}>
+    {records}
+</Panel>
+const views = <TabPanel label="Views">
+    <Tab id="source" label={<><Icon name="code" /> Source</>}>{heading}</Tab>
+    <Tab id="output" label={<><Icon name="terminal" /> Output</>}>Read-only output</Tab>
+</TabPanel>
+```
+
+Keep `TreeView` selection and keyboard behavior; use `textValue` for typeahead
+when visible labels contain richer content. Status color or an icon alone never
+communicates an outcome. Static labels need no `aria-live` or assertive role.
 
 Popover positions beside its connected anchor, flips/clamps inside the viewport
 and scrolls oversized content. Escape restores focus; outside dismissal preserves
@@ -1548,3 +1576,59 @@ These additive APIs require the diagnostics-enabled Capillary/Capillary UI 1.2
 lines. See the [diagnostics guide](../../docs/diagnostics.md) and
 [DevTools package](../capillary-devtools/README.md). Application policy remains
 outside the UI runtime, and playback never rerenders the inspected application.
+
+
+### Bounded read-only text comparison
+
+`compareText(before, after, limits?)` computes a reusable `TextComparisonResult`;
+`TextComparison` presents that result without opening files or changing text.
+Inputs are strings or `TextSnapshot` objects `{text, complete?: boolean}`. Mark
+uncaptured/truncated snapshots `complete: false`. Absent files are an application
+decision; supply `''` only when empty contents are known.
+
+```tsx
+import {compareText, TextComparison} from '@capillaryjs/capillary-ui'
+
+const comparison = compareText('first\nrepeated\nold\n', 'first\nrepeated\nnew\nextra')
+const view = <TextComparison result={comparison} label="Source comparison"
+    beforeLabel="Original" afterLabel="Proposed" initialView="split" />
+// File-list owners use comparison.complete/additions/deletions directly.
+```
+
+`TextComparisonProps` requires `result`, `label`, `beforeLabel`, `afterLabel`;
+`initialView?: 'unified' | 'split'` defaults to unified and initializes local
+selection. Native mode buttons retain keyboard/focus semantics. The named
+`<label> text` region is keyboard focusable and scrolls both directions, with
+maximum height 28rem. At container widths at most 44rem, split selection shows
+an explicitly disclosed unified fallback with both original line-number columns.
+Split view wraps long logical lines within its aligned columns; unified view
+preserves horizontal scrolling. Text is inert, never HTML, an editor or executable syntax. Added and removed
+lines have `+`/`−` cues and themed backgrounds; missing final newline and changed
+line terminators are visible. Runtime `textComparison*` messages localize all
+framework-authored text.
+
+A complete result has `complete: true`, `reason: null`, `equal: boolean`, exact
+`additions`/`deletions`, `before`/`after` metadata and `rows`. Each row carries
+`kind` (`context`/`addition`/`deletion`), original one-based `beforeLine` and
+`afterLine` (null for a missing side), `text`, and `ending`
+(`lf`/`crlf`/`cr`/`none`). Empty text has zero lines; final terminators create no
+phantom empty line. Terminators participate in equality, so CRLF-to-LF counts
+replacement lines. Unicode strings compare exactly without normalization or
+intraline highlighting. Repeated-line ties deterministically prefer deletion.
+
+`TEXT_COMPARISON_LIMITS` sets hard ceilings of 200,000 UTF-16 code units and
+2,000 lines **per input**, plus 250,000 differing-middle LCS cells (including
+sentinel row/column). `Partial<TextComparisonLimits>` may lower positive integer
+budgets, never raise them. Character/line bounds precede common prefix/suffix
+trimming and equality fast paths. The remaining LCS matrix is bounded in time
+and memory; equal inputs and pure additions/deletions need no matrix. At most
+4,000 source rows render; there is no virtualization or syntax dependency.
+Compute once per snapshot change rather than during unrelated renders.
+
+Unavailable results have `complete: false`, `reason` (`incomplete-input`,
+`character-limit`, `line-limit`, `computation-limit`), empty rows and **null**
+equality/counts. The component discloses the reason and budgets without a
+misleading partial diff. Metadata has `characters`, `lines`, `finalNewline`;
+unmeasured fields are null. Completeness concerns supplied snapshots and flags,
+not files, binary encoding, identity, authorization or retained history.
+Applications own those policies and any navigation, I/O, patches or acceptance.

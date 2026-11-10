@@ -7,5 +7,5 @@
     "jsxImportSource": "@capillaryjs/capillary-ui",
     "noEmit": true
   },
-  "include": ["index.ts", "classic.tsx", "automatic.tsx"]
+  "include": ["index.ts", "classic.tsx", "automatic.tsx", "text-comparison.tsx"]
 }

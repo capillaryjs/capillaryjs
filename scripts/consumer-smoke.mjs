@@ -49,7 +49,7 @@ try {
     assertSafeBundle()
     await verifyBrowserRuntime()
     completed = true
-    console.log('[consumer] ESM, automatic JSX, h(), CSS, peer identity, visualization, build, and browser smoke passed')
+    console.log('[consumer] ESM, automatic JSX, h(), CSS, peer identity, icons, bounded comparison, visualization, build, and browser smoke passed')
 } finally {
     rmSync(fixtureRoot, {recursive: true, force: true})
     if (!completed) console.error('[consumer] failed fixture removed')
@@ -123,8 +123,11 @@ import type {LiveResult} from '@capillaryjs/capillary'
 import {
     Button,
     Component,
+    Icon,
     Panel,
+    TextComparison,
     Textbox,
+    compareText,
     createCapillaryUiRuntime,
     createServiceScope,
     defineService,
@@ -165,6 +168,9 @@ const stateCriterion = staticCriterion<RecordRow>({
 })
 const splitSelection = createSplitSelection([stateCriterion])
 const blockSelection = createBlockSelection(rows, splitSelection.activeSplits$)
+const inertComparisonText = '<img src=x onerror="window.consumerComparisonExecuted=true"><script>window.consumerComparisonExecuted=true</script>'
+const comparisonResult = compareText('repeat\\nremoved\\nrepeat\\n' + inertComparisonText,
+    'repeat\\nadded\\nextra\\nrepeat\\n' + inertComparisonText)
 
 class App extends Component {
     readonly count = new Emitter(0, {purpose: 'counter'})
@@ -197,7 +203,7 @@ class App extends Component {
             data-peer-identity={String(peerIdentity)}
             data-service={this.greeting}
         >
-            <Panel header="Tarball consumer">
+            <Panel header={<><Icon name="file" />Tarball consumer</>}>
                 {this.textbox}
                 <Button
                     label={\`Count: \${this.count.get()}\`}
@@ -205,6 +211,11 @@ class App extends Component {
                 />
                 {h('p', {id: 'h-output'}, \`Hello, \${this.name.get()}.\`)}
                 {h('p', {id: 'endpoint-output'}, \`Derived total: \${this.total.get()}\`)}
+                <output id="comparison-counts">{comparisonResult.complete
+                    ? \`Complete: \${comparisonResult.additions} additions / \${comparisonResult.deletions} deletion\`
+                    : 'Comparison unavailable'}</output>
+                <TextComparison result={comparisonResult} label="Packed text comparison"
+                    beforeLabel="Original" afterLabel="Proposed" initialView="split" />
                 <BlockGraph model={blockSelection} label="Record mosaic" />
             </Panel>
         </main>
@@ -217,7 +228,7 @@ class App extends Component {
         this.name.dispose()
     }
 
-    static dependencies = [BlockGraph, Button, Panel, Textbox]
+    static dependencies = [BlockGraph, Button, Icon, Panel, TextComparison, Textbox]
     static requiredServices = [greetingService]
 }
 
@@ -279,6 +290,25 @@ async function verifyBrowserRuntime() {
             assert(service === 'scope-ready', 'Capillary UI did not resolve the consumer service scope')
             const visualizationCount = await page.getByRole('treeitem', {name: /1 item/}).count()
             assert(visualizationCount === 2, 'Visualization package did not render both partitions')
+            await expectText(page, '#comparison-counts', 'Complete: 2 additions / 1 deletion')
+            const comparison = page.getByRole('group', {name: 'Packed text comparison', exact: true})
+            const splitView = comparison.getByRole('button', {name: 'Split', exact: true})
+            assert(await splitView.getAttribute('aria-pressed') === 'true', 'Packed comparison did not initialize its split view')
+            assert(await comparison.locator('table:visible').count() === 1, 'Packed comparison must expose one active table')
+            const splitText = await comparison.locator('table:visible').textContent()
+            assert(splitText.includes('removed') && splitText.includes('added') && splitText.includes('extra'),
+                'Packed comparison did not render unequal repeated-line changes')
+            await comparison.getByRole('button', {name: 'Unified', exact: true}).click()
+            assert(await comparison.getAttribute('data-view') === 'unified', 'Packed comparison did not switch to unified view')
+            assert(await comparison.locator('table:visible').count() === 1, 'Packed unified comparison exposed duplicate tables')
+            assert((await comparison.locator('table:visible').textContent()).includes('<img src=x onerror="window.consumerComparisonExecuted=true">'),
+                'Packed comparison lost its inert source text')
+            assert(await comparison.locator('img,script,textarea,[contenteditable=true]').count() === 0,
+                'Packed comparison interpreted retained text as active content')
+            assert(await page.evaluate(() => Reflect.get(window, 'consumerComparisonExecuted')) === undefined,
+                'Packed comparison executed retained source text')
+            assert(await page.locator('cap-icon[aria-hidden="true"]').count() > 0,
+                'Packed icon did not preserve its decorative accessibility contract')
             assert(pageErrors.length === 0, `Browser emitted page errors: ${pageErrors.join(', ')}`)
         } finally {
             await browser.close()

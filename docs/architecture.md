@@ -190,3 +190,13 @@ reusable without moving application policy into Capillary or Capillary UI.
 
 See [API_SURFACE.md](API_SURFACE.md) for the public export inventory and the
 package guides for detailed contracts and examples.
+
+
+## Bounded comparison presentation
+
+Capillary UI's pure `compareText` operation is synchronous and bounded before
+allocation by character, line and differing-middle cell ceilings. Its result
+separates exact counts/equality from unavailable inputs or exceeded limits.
+`TextComparison` owns read-only inert unified/split presentation, mode selection
+and accessible scrolling. Applications supply decoded strings, completeness and
+labels and own identity, authorization, history and mutation.

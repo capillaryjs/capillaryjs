@@ -5,6 +5,15 @@ import {componentClass} from '../controlUtils.js'
 // Small geometric, font-independent vocabulary. Names describe intent, not a
 // particular theme. SVG is used as a CSS mask, not as renderer-owned SVG DOM.
 const paths = {
+    file: 'M14 3H5v18h14V8ZM14 3v5h5M8 12h8M8 16h6',
+    package: 'M12 2l9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5M12 12v10M7 4.8l9 5',
+    code: 'M8 5l-6 7 6 7M16 5l6 7-6 7M14 3l-4 18',
+    terminal: 'M3 4h18v16H3ZM6 8l4 4-4 4M12 16h5',
+    search: 'M16 16l5 5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0',
+    check: 'M4 12l5 5L20 6',
+    warning: 'M12 3L2 21h20ZM12 9v5M12 18h.01',
+    info: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v6M12 7h.01',
+    error: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M8 8l8 8M16 8l-8 8',
     add: 'M12 5v14M5 12h14',
     remove: 'M5 12h14',
     close: 'M6 6l12 12M18 6L6 18',

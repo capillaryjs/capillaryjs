@@ -120,3 +120,6 @@ export * from './routing/RouteScope.js'
 export * from './routing/RouteValue.js'
 export * from './styling/styleRegistry.js'
 export * from './styling/theme.js'
+
+export * from './Components/data/textComparison.js'
+export * from './Components/data/textComparisonView.js'

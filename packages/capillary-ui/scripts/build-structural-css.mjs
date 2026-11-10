@@ -51,7 +51,10 @@ import {ColorPicker, ThemePicker} from '../src/Components/theme/stylesheetPicker
 import {RouteOutlet} from '../src/routing/RouteOutlet.tsx'
 import {createCapillaryUiRuntime} from '../src/runtime.ts'
 
+import {TextComparison} from '../src/Components/data/textComparisonView.tsx'
+
 const components = [
+    TextComparison,
     Breadcrumb,
     Button,
     Checkbox,
