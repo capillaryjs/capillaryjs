@@ -6,6 +6,8 @@ Versioning.
 
 ## Unreleased
 
+## 1.8.0 - 2026-11-11
+
 ### Added
 
 - Add bounded `compareText` results and `TextComparison` unified/split read-only
