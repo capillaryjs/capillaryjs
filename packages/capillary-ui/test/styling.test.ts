@@ -650,11 +650,11 @@ describe('style registry', () => {
 
         assert.match(stylesheet, /cap-tabline\s*\{[^}]*background:\s*var\(--tabline-background\)/)
         assert.match(stylesheet, /cap-tabline\s*\{[^}]*overflow:\s*hidden/)
-        assert.match(stylesheet, /button\[role="tab"\]:hover:not\(:disabled\)\[aria-selected="false"\]/)
-        assert.match(stylesheet, /button\[role="tab"\]:not\(:disabled\)\[aria-selected="true"\]\s*\{[^}]*min-height:\s*var\(--control-min-height, 2rem\)[^}]*margin-block-start:\s*0/)
-        assert.match(stylesheet, /button\[role="tab"\]:not\(:disabled\)\[aria-selected="false"\]::after/)
-        assert.match(stylesheet, /button\[role="tab"\]:disabled\s*\{[^}]*cursor:\s*not-allowed/)
-        assert.doesNotMatch(stylesheet, /button\[role="tab"\]:not\(:disabled\)\[aria-selected="true"\]::after|tab-button-active-(?:lift|bridge)/)
+        assert.match(stylesheet, /button\[role="tab"\]:hover:not\(\[aria-disabled="true"\]\)\[aria-selected="false"\]/)
+        assert.match(stylesheet, /button\[role="tab"\]:not\(\[aria-disabled="true"\]\)\[aria-selected="true"\]\s*\{[^}]*min-height:\s*var\(--control-min-height, 2rem\)[^}]*margin-block-start:\s*0/)
+        assert.match(stylesheet, /button\[role="tab"\]:not\(\[aria-disabled="true"\]\)\[aria-selected="false"\]::after/)
+        assert.match(stylesheet, /button\[role="tab"\]\[aria-disabled="true"\]\s*\{[^}]*cursor:\s*not-allowed/)
+        assert.doesNotMatch(stylesheet, /button\[role="tab"\]:not\(\[aria-disabled="true"\]\)\[aria-selected="true"\]::after|tab-button-active-(?:lift|bridge)/)
         assert.doesNotMatch(stylesheet, /cap-panel|cap-sidebar|cap-splitview|cap-dropdown/)
     })
 

@@ -487,6 +487,11 @@ export class Component<TProps extends ComponentProps = ComponentProps> {
             overflow-y: auto;
         }
 
+        [data-cap-disabled-trigger]:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: -2px;
+        }
+
         label[data-cap] {
             user-select: none;
         }

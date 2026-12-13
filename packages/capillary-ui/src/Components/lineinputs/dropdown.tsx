@@ -1,3 +1,6 @@
+import {AnchoredTooltip} from '../dialog/tooltip.js'
+import {disabledHost, disabledReason, disabledTooltip} from '../dialog/disabled.js'
+import type {Disabled} from '../dialog/disabled.js'
 import {Emitter, FetchState} from '@capillaryjs/capillary'
 import type {ReadableEmitter} from '@capillaryjs/capillary'
 import type {CapillaryUiChild, LivePropContract, ComponentDependency} from '../component.js'
@@ -25,7 +28,7 @@ export type DropdownValue = string | number
 export interface DropdownOption<TValue extends DropdownValue = string> {
     value: TValue
     label?: CapillaryUiChild
-    disabled?: boolean
+    disabled?: Disabled
 }
 
 const dropdownLiveProps = ['disabled', 'required', 'readOnly', 'busy', 'error'] as const
@@ -37,7 +40,7 @@ interface DropdownCommonProps<TValue extends DropdownValue = string>
         | ReadableEmitter<readonly DropdownOption<TValue>[], unknown>
     label?: CapillaryUiChild
     name?: string
-    disabled?: boolean
+    disabled?: Disabled
     required?: boolean
     /** Keeps the current selection focusable while preventing user changes. */
     readOnly?: boolean
@@ -58,7 +61,7 @@ export type DropdownProps<TValue extends DropdownValue = string> =
 export class Dropdown<TValue extends DropdownValue = string>
     extends SelectControl<DropdownProps<TValue>> {
     static override liveProps = dropdownLiveProps
-    static override dependencies: ComponentDependency[] = [ErrorMessage]
+    static override dependencies: ComponentDependency[] = [AnchoredTooltip, ErrorMessage]
     readonly inputId: string
     readonly errorId: string
     readonly optionsEmitter: ReadableEmitter<readonly DropdownOption<TValue>[], unknown>
@@ -132,13 +135,26 @@ export class Dropdown<TValue extends DropdownValue = string>
             ? sourceError ?? this.capillaryUiMessage('dropdownLoadError')
             : null)
         const isBusy = busy || sourceBusy || commandRunning || this.additionalBusy
-        const isDisabled = disabled || (commandRunning && disableWhileRunning)
+        const reason = disabledReason(disabled)
+        const isDisabled = reason != null || (commandRunning && disableWhileRunning)
 
+        const reasonId = `${this.inputId}-disabled`
+        const optionReasons = options.flatMap(option => {
+            if (option == null || !Object.hasOwn(option, 'value')) {
+                throw new TypeError('Dropdown options require value and label fields')
+            }
+            const explanation = disabledReason(option.disabled)
+            if (explanation == null) return []
+            const label = this.optionLabel(option)
+            return [`${typeof label === 'string' ? label : String(option.value)} — ${explanation}`]
+        }).join('\n')
+        const optionReasonId = `${this.inputId}-option-reasons`
+        const description = inputDescription(this.props, displayedError, this.errorId)
         const Host = this.Host
-        return <Host
+        return <Host {...disabledHost(reason, reasonId, label == null ? {label: ariaLabel} : {labelledBy: `${this.inputId}-label`})}
             className={this.hostClass()}
         >
-            {label == null ? null : <label htmlFor={this.inputId}>{label}</label>}
+            {label == null ? null : <label id={`${this.inputId}-label`} htmlFor={this.inputId}>{label}</label>}
             <cap-selectshell>
                 <select
                     id={this.inputId}
@@ -150,7 +166,8 @@ export class Dropdown<TValue extends DropdownValue = string>
                     aria-label={label == null ? ariaLabel : null}
                     aria-busy={isBusy ? 'true' : null}
                 data-cap-busy-visible={this.presentBusy(isBusy && displayedError == null) ? '' : null}
-                    {...inputDescription(this.props, displayedError, this.errorId)}
+                    {...description}
+                    aria-describedby={[description['aria-describedby'], !isDisabled && optionReasons ? optionReasonId : null].filter(Boolean).join(' ') || null}
                     onMouseDown={(event: MouseEvent) => {
                         if (!readOnly) return
                         event.preventDefault()
@@ -168,9 +185,6 @@ export class Dropdown<TValue extends DropdownValue = string>
                         ? <option value="" disabled={true} selected={true}>{placeholder}</option>
                         : null}
                     {options.map((option) => {
-                        if (option == null || !Object.hasOwn(option, 'value')) {
-                            throw new TypeError('Dropdown options require value and label fields')
-                        }
                         return <option
                             key={String(option.value)}
                             value={String(option.value)}
@@ -179,10 +193,12 @@ export class Dropdown<TValue extends DropdownValue = string>
                         >{this.optionLabel(option)}</option>
                     })}
                 </select>
+                {disabledTooltip(!isDisabled && optionReasons ? optionReasons : undefined, optionReasonId, 'previous')}
                 {this.additionalContent}
             </cap-selectshell>
             {displayedError == null ? null
                 : <ErrorMessage id={this.errorId} error={displayedError} />}
+            {disabledTooltip(reason, reasonId)}
         </Host>
     }
 
@@ -221,6 +237,10 @@ export class Dropdown<TValue extends DropdownValue = string>
         const raw = eventValue(event, 'dropdown change')
         const options = this.optionsEmitter.get() ?? []
         const option = options.find(({value}) => String(value) === raw)
+        if (option?.disabled) {
+            (event.currentTarget as HTMLSelectElement).value = String(this.valueEmitter.get() ?? '')
+            return
+        }
         // A declared option restores TValue; raw is the fallback for
         // JavaScript callers that mutate the select outside that list.
         const nextValue = option?.value ?? raw as TValue

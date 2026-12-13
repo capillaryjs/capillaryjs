@@ -322,12 +322,13 @@ Panel.new({
 }).attachTo(requiredElement('#record-primitives-root'))
 
 const panelReviewDisabled = new Emitter(false)
+const panelReviewAvailability = panelReviewDisabled.map(value => value ? {reason: 'The review panel is locked.'} : false as const)
 class PanelReviewProbe extends Component {
     render() {
         return h(Panel, {
             id: 'panel-review-probe',
             header: 'Panel review probe',
-            disabled: live(panelReviewDisabled),
+            disabled: live(panelReviewAvailability),
             children: 'Static review content',
         })
     }

@@ -9,6 +9,7 @@
       --palette-status-negative: #b3261e;
       --palette-status-positive: #287a3c;
       --palette-status-neutral: #64748b;
+      --palette-status-suggested: var(--palette-secondary-500);
 
       --palette-primary-500: #a94b00;
       --palette-primary-surface-saturation: 1;

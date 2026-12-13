@@ -1,5 +1,8 @@
+import {AnchoredTooltip} from '../../dialog/tooltip.js'
+import {disabledHost, disabledReason, disabledTooltip} from '../../dialog/disabled.js'
+import type {Disabled} from '../../dialog/disabled.js'
 import {css} from '../../component.js'
-import type {ComponentProps, CapillaryUiChild, LivePropContract} from '../../component.js'
+import type {ComponentDependency, ComponentProps, CapillaryUiChild, LivePropContract} from '../../component.js'
 import {CheckableControl} from '../CheckableControl.js'
 import {inputDescription} from '../inputDescription.js'
 import type {InputDescriptionProps} from '../inputDescription.js'
@@ -67,7 +70,7 @@ interface CheckboxCommonProps<TValue extends CheckboxValue = FilterModeValue>
     label?: CapillaryUiChild
     /** Text alternative used by Capillary UI's state announcement when `label` is rich content. */
     ariaLabel?: string
-    disabled?: boolean
+    disabled?: Disabled
     required?: boolean
     /** Keeps the checkbox focusable while preventing state changes. */
     readOnly?: boolean
@@ -88,7 +91,7 @@ export type CheckboxProps<TValue extends CheckboxValue = FilterModeValue> =
 export class Checkbox<TValue extends CheckboxValue = FilterModeValue>
     extends CheckableControl<CheckboxProps<TValue>> {
     static override liveProps = checkboxLiveProps
-    static override dependencies = [ErrorMessage]
+    static override dependencies: ComponentDependency[] = [AnchoredTooltip, ErrorMessage]
     static symbols: readonly CheckboxSymbol<FilterModeValue>[] = [
         ['☐', FilterMode.Neutral],
         ['✓', FilterMode.Prefer],
@@ -175,7 +178,8 @@ export class Checkbox<TValue extends CheckboxValue = FilterModeValue>
         const invocationError = this.commandPresentation.error(commandErrors)
         const isBusy = busy || commandRunning
         const displayedError = error ?? invocationError ?? commandError
-        const isDisabled = disabled || (commandRunning && disableWhileRunning)
+        const reason = disabledReason(disabled)
+        const isDisabled = reason != null || (commandRunning && disableWhileRunning)
         const semanticState = this.valueEmitter.get()
         const semanticIndex = this.symbols.findIndex(([, state]) =>
             Object.is(state, semanticState))
@@ -192,8 +196,9 @@ export class Checkbox<TValue extends CheckboxValue = FilterModeValue>
         // have one unambiguous required value.
         const nativeRequired = required && this.symbols.length === 2
 
+        const reasonId = `${this.inputId}-disabled`
         const Host = this.Host
-        return <Host
+        return <Host {...disabledHost(reason, reasonId, {label: textLabel ?? undefined})}
             className={componentClass(this.props) || null}
             data-state={stateName}
         >
@@ -261,6 +266,7 @@ export class Checkbox<TValue extends CheckboxValue = FilterModeValue>
                 {label}
             </label>
             {displayedError == null ? null : <ErrorMessage id={this.errorId} error={displayedError} />}
+            {disabledTooltip(reason, reasonId)}
         </Host>
     }
 

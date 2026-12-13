@@ -1,5 +1,9 @@
+import {AnchoredTooltip} from '../dialog/tooltip.js'
+import {disabledReason, disabledTooltip} from '../dialog/disabled.js'
+import {controlId} from '../controlUtils.js'
+import type {Disabled} from '../dialog/disabled.js'
 import {Component, css} from '../component.js'
-import type {CapillaryUiChild, ComponentProps, Key} from '../component.js'
+import type {ComponentDependency, CapillaryUiChild, ComponentProps, Key} from '../component.js'
 import {Popover} from '../dialog/popover.js'
 import type {PopoverProps} from '../dialog/popover.js'
 import {Icon} from './icon.js'
@@ -12,7 +16,7 @@ interface MenuActionCommon {
     id: Key
     label: string
     icon?: IconName
-    disabled?: boolean
+    disabled?: Disabled
 }
 
 /** A command action, not a selected value or arbitrary interactive popup content. */
@@ -44,21 +48,24 @@ interface MenuActionRowProps extends ComponentProps {
 /** An item owns its timer/subscriptions, including removal from a live menu. */
 class MenuActionRow extends Component<MenuActionRowProps> {
     static override hostName = null
-    static override dependencies = [Icon, ErrorMessage]
+    static override dependencies: ComponentDependency[] = [AnchoredTooltip, Icon, ErrorMessage]
+    private readonly reasonId = controlId('menu-item-disabled')
     render(): CapillaryUiChild {
         const {item, invocationError, activate} = this.props
+        const reason = disabledReason(item.disabled)
         const command = commandSource(item.command)
         const running = command == null ? false : this.read(command.isRunning)
         const error = command == null ? null : this.snapshot(command).error
         const displayedError = invocationError ?? error
         const visible = this.presentBusy(running && displayedError == null, 'action', item.command)
         return <div className="cap-menu-entry">
-            <button type="button" role="menuitem" tabIndex={-1} aria-disabled={item.disabled || running ? 'true' : null}
+            <button type="button" role="menuitem" tabIndex={-1} aria-describedby={reason == null ? null : this.reasonId} aria-disabled={reason != null || running ? 'true' : null}
                 aria-busy={running ? 'true' : null} data-cap-busy-visible={visible ? '' : null}
                 aria-invalid={displayedError == null ? null : 'true'}
                 onClick={(event: MouseEvent) => activate(item, event)}>
                 {item.icon ? <Icon name={item.icon}/> : null}<span>{item.label}</span>
             </button>
+            {disabledTooltip(reason, this.reasonId, 'previous')}
             {displayedError == null ? null : <ErrorMessage error={displayedError}/>}
         </div>
     }

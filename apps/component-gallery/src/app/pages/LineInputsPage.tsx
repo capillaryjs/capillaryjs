@@ -1,11 +1,12 @@
 import {Component, FilterMode, live} from '@capillaryjs/capillary-ui'
-import type {ComponentProps, CapillaryUiChild, LiveBinding} from '@capillaryjs/capillary-ui'
+import type {CapillaryUiChild, ComponentProps, Disabled, FormFieldProps, LiveBinding} from '@capillaryjs/capillary-ui'
 import {
     Button,
     Checkbox,
     DatePicker,
     DateTimePicker,
     Dropdown,
+    FormField,
     GroupBox,
     Layout,
     OptionGroup,
@@ -116,7 +117,7 @@ export class LineInputsPage extends Component<GalleryPageProps> {
                             <Dropdown label="Choice" options={dropdownOptions} {...this.flags()} />
                             <Toggle label="View" options={toggleOptions} {...this.flags()} />
                             <Button label="Action"
-                                disabled={live(model.componentDisabled)}
+                                disabled={live(model.componentAvailability)}
                                 busy={live(model.componentBusy)}
                                 error={live(model.componentError)} />
                             <DatePicker label="Date" {...this.flags()} />
@@ -133,7 +134,7 @@ export class LineInputsPage extends Component<GalleryPageProps> {
 
     /** Shared flag bindings applied to every showcased control. */
     private flags(): {
-        disabled: LiveBinding<boolean>
+        disabled: LiveBinding<Disabled>
         required: LiveBinding<boolean>
         readOnly: LiveBinding<boolean>
         busy: LiveBinding<boolean>
@@ -141,7 +142,7 @@ export class LineInputsPage extends Component<GalleryPageProps> {
     } {
         const model = this.props.model
         return {
-            disabled: live(model.componentDisabled),
+            disabled: live(model.componentAvailability),
             required: live(model.componentRequired),
             readOnly: live(model.componentReadOnly),
             busy: live(model.componentBusy),
@@ -153,42 +154,72 @@ export class LineInputsPage extends Component<GalleryPageProps> {
         return <GroupBox id="gallery-checkboxes" header="Checkboxes" variant="section"
             className="gallery-section gallery-group-row">
                 <GroupBox header="Checkbox" variant="column">
-                    <Checkbox label="Unchecked" {...this.flags()} />
-                    <Checkbox label="Checked"
-                        initialSemanticState={FilterMode.Prefer} {...this.flags()} />
+                    {this.suggestedField('unchecked', field =>
+                        <Checkbox {...field} label="Unchecked" {...this.flags()} />
+                    )}
+                    {this.suggestedField('checked', field =>
+                        <Checkbox {...field} label="Checked"
+                            initialSemanticState={FilterMode.Prefer} {...this.flags()} />
+                    )}
                 </GroupBox>
                 <GroupBox header="TriCheckbox" variant="column">
-                    <TriCheckbox label="Deny"
-                        initialSemanticState={FilterMode.Deny} {...this.flags()} />
-                    <TriCheckbox label="Neutral"
-                        initialSemanticState={FilterMode.Neutral} {...this.flags()} />
-                    <TriCheckbox label="Prefer"
-                        initialSemanticState={FilterMode.Prefer} {...this.flags()} />
+                    {this.suggestedField('tri-deny', field =>
+                        <TriCheckbox {...field} label="Deny"
+                            initialSemanticState={FilterMode.Deny} {...this.flags()} />
+                    )}
+                    {this.suggestedField('tri-neutral', field =>
+                        <TriCheckbox {...field} label="Neutral"
+                            initialSemanticState={FilterMode.Neutral} {...this.flags()} />
+                    )}
+                    {this.suggestedField('tri-prefer', field =>
+                        <TriCheckbox {...field} label="Prefer"
+                            initialSemanticState={FilterMode.Prefer} {...this.flags()} />
+                    )}
                 </GroupBox>
                 <GroupBox header="QuadCheckbox" variant="column">
-                    <QuadCheckbox label="Deny"
-                        initialSemanticState={FilterMode.Deny} {...this.flags()} />
-                    <QuadCheckbox label="Neutral"
-                        initialSemanticState={FilterMode.Neutral} {...this.flags()} />
-                    <QuadCheckbox label="Prefer"
-                        initialSemanticState={FilterMode.Prefer} {...this.flags()} />
-                    <QuadCheckbox label="Require"
-                        initialSemanticState={FilterMode.Require} {...this.flags()} />
+                    {this.suggestedField('quad-deny', field =>
+                        <QuadCheckbox {...field} label="Deny"
+                            initialSemanticState={FilterMode.Deny} {...this.flags()} />
+                    )}
+                    {this.suggestedField('quad-neutral', field =>
+                        <QuadCheckbox {...field} label="Neutral"
+                            initialSemanticState={FilterMode.Neutral} {...this.flags()} />
+                    )}
+                    {this.suggestedField('quad-prefer', field =>
+                        <QuadCheckbox {...field} label="Prefer"
+                            initialSemanticState={FilterMode.Prefer} {...this.flags()} />
+                    )}
+                    {this.suggestedField('quad-require', field =>
+                        <QuadCheckbox {...field} label="Require"
+                            initialSemanticState={FilterMode.Require} {...this.flags()} />
+                    )}
                 </GroupBox>
                 <GroupBox header="Textbox" variant="column">
-                    <Textbox label="Empty" placeholder="Placeholder" {...this.flags()} />
-                    <Textbox label="Filled" defaultValue="Ada Lovelace" {...this.flags()} />
-                    <Textbox label="Long value"
-                             defaultValue="A value long enough to overflow the available inline space"
-                             {...this.flags()} />
+                    {this.suggestedField('checkbox-text-empty', field =>
+                        <Textbox {...field} label="Empty" placeholder="Placeholder" {...this.flags()} />
+                    )}
+                    {this.suggestedField('checkbox-text-filled', field =>
+                        <Textbox {...field} label="Filled" defaultValue="Ada Lovelace" {...this.flags()} />
+                    )}
+                    {this.suggestedField('checkbox-text-long', field =>
+                        <Textbox {...field} label="Long value"
+                            defaultValue="A value long enough to overflow the available inline space"
+                            {...this.flags()} />
+                    )}
                 </GroupBox>
                 <GroupBox header="Dropdown" variant="column">
-                    <Dropdown label="Empty" options={dropdownOptions} defaultValue=""
-                              {...this.flags()} />
-                    <Dropdown label="Display mode" options={detailedDropdownOptions}
-                              {...this.flags()} />
-                    <Dropdown label="Choose a report presentation" options={detailedDropdownOptions}
-                              {...this.flags()} />
+                    {this.suggestedField('checkbox-dropdown-empty', field =>
+                        <Dropdown {...field} label="Empty" options={dropdownOptions} defaultValue=""
+                            {...this.flags()} />
+                    )}
+                    {this.suggestedField('checkbox-dropdown-standard', field =>
+                        <Dropdown {...field} label="Display mode" options={detailedDropdownOptions}
+                            {...this.flags()} />
+                    )}
+                    {this.suggestedField('checkbox-dropdown-long', field =>
+                        <Dropdown {...field} label="Choose a report presentation" options={detailedDropdownOptions}
+                            {...this.flags()} />
+                    )}
                 </GroupBox>
         </GroupBox>
     }
@@ -198,44 +229,65 @@ export class LineInputsPage extends Component<GalleryPageProps> {
         return <GroupBox id="gallery-basic-inputs" header="Basic inputs" variant="section"
             className="gallery-section gallery-group-row">
                 <GroupBox header="Textbox" variant="column">
-                    <Textbox label="Empty" placeholder="Placeholder" {...this.flags()} />
-                    <Textbox label="Filled" defaultValue="Ada Lovelace" {...this.flags()} />
-                    <Textbox label="Long value"
-                        defaultValue="A value long enough to overflow the available inline space"
-                        {...this.flags()} />
+                    {this.suggestedField('basic-text-empty', field =>
+                        <Textbox {...field} label="Empty" placeholder="Placeholder" {...this.flags()} />
+                    )}
+                    {this.suggestedField('basic-text-filled', field =>
+                        <Textbox {...field} label="Filled" defaultValue="Ada Lovelace" {...this.flags()} />
+                    )}
+                    {this.suggestedField('basic-text-long', field =>
+                        <Textbox {...field} label="Long value"
+                            defaultValue="A value long enough to overflow the available inline space"
+                            {...this.flags()} />
+                    )}
                 </GroupBox>
                 <GroupBox header="Dropdown" variant="column">
-                    <Dropdown label="Empty" options={dropdownOptions} defaultValue=""
-                        {...this.flags()} />
-                    <Dropdown label="Display mode" options={detailedDropdownOptions}
-                        {...this.flags()} />
-                    <Dropdown label="Choose a report presentation" options={detailedDropdownOptions}
-                        {...this.flags()} />
+                    {this.suggestedField('basic-dropdown-empty', field =>
+                        <Dropdown {...field} label="Empty" options={dropdownOptions} defaultValue=""
+                            {...this.flags()} />
+                    )}
+                    {this.suggestedField('basic-dropdown-standard', field =>
+                        <Dropdown {...field} label="Display mode" options={detailedDropdownOptions}
+                            {...this.flags()} />
+                    )}
+                    {this.suggestedField('basic-dropdown-long', field =>
+                        <Dropdown {...field} label="Choose a report presentation" options={detailedDropdownOptions}
+                            {...this.flags()} />
+                    )}
                 </GroupBox>
                 <GroupBox header="Toggle" variant="column">
-                    <Toggle label="View" options={toggleOptions} {...this.flags()} />
+                    {this.suggestedField('toggle-view', field =>
+                        <Toggle {...field} label="View" options={toggleOptions} {...this.flags()} />
+                    )}
                     <Toggle label="Density" options={detailedToggleOptions} {...this.flags()} />
                     <Toggle label="Choose the report presentation" options={detailedToggleOptions}
                         {...this.flags()} />
                 </GroupBox>
                 <GroupBox header="RadioGroup" variant="column">
-                    <RadioGroup label="Size" options={radioOptions} {...this.flags()} />
+                    {this.suggestedField('radio-size', field =>
+                        <RadioGroup {...field} label="Size" options={radioOptions} {...this.flags()} />
+                    )}
                 </GroupBox>
                 <GroupBox header="Button" variant="column">
-                    <Button label="Normal"
-                        disabled={live(model.componentDisabled)}
-                        busy={live(model.componentBusy)}
-                        error={live(model.componentError)} />
+                    {this.suggestedField('button-normal', field =>
+                        <Button {...field} label="Normal"
+                            disabled={live(model.componentAvailability)}
+                            busy={live(model.componentBusy)}
+                            error={live(model.componentError)} />
+                    )}
                     <Button label="Pressed" pressed
-                        disabled={live(model.componentDisabled)}
+                        disabled={live(model.componentAvailability)}
                         busy={live(model.componentBusy)}
                         error={live(model.componentError)} />
                     <Button label="Busy" busy busyLabel="Working…"
-                        disabled={live(model.componentDisabled)}
+                        disabled={live(model.componentAvailability)}
                         error={live(model.componentError)} />
                 </GroupBox>
                 <GroupBox header="Progress" variant="column">
-                    <ProgressBar label="Empty" valueEmitter={model.progressValues[0]!} />
+                    {this.suggestedField('progress-empty', field =>
+                        <ProgressBar {...field} label="Empty"
+                            valueEmitter={model.progressValues[0]!} />
+                    )}
                     <ProgressBar label="Partial" valueEmitter={model.progressValues[1]!} />
                     <ProgressBar label="Complete" valueEmitter={model.progressValues[2]!} />
                     <ProgressBar label="Indeterminate" valueEmitter={model.progressValues[3]!} />
@@ -247,21 +299,38 @@ export class LineInputsPage extends Component<GalleryPageProps> {
         return <GroupBox id="gallery-date-time" header="Date and time" variant="section"
             className="gallery-section gallery-group-row">
                 <GroupBox header="DatePicker" variant="column">
-                    <DatePicker label="Empty" {...this.flags()} />
-                    <DatePicker label="Filled" defaultValue="2026-09-13" {...this.flags()} />
+                    {this.suggestedField('date-empty', field =>
+                        <DatePicker {...field} label="Empty" {...this.flags()} />
+                    )}
+                    {this.suggestedField('date-filled', field =>
+                        <DatePicker {...field} label="Filled" defaultValue="2026-09-13" {...this.flags()} />
+                    )}
                 </GroupBox>
                 <GroupBox header="TimePicker" variant="column">
-                    <TimePicker label="Empty" {...this.flags()} />
-                    <TimePicker label="Filled" defaultValue="14:30"
-                        {...this.flags()} />
+                    {this.suggestedField('time-empty', field =>
+                        <TimePicker {...field} label="Empty" {...this.flags()} />
+                    )}
+                    {this.suggestedField('time-filled', field =>
+                        <TimePicker {...field} label="Filled" defaultValue="14:30"
+                            {...this.flags()} />
+                    )}
                 </GroupBox>
                 <GroupBox header="DateTimePicker" variant="column">
-                    <DateTimePicker label="Empty" {...this.flags()} />
-                    <DateTimePicker label="Filled"
-                        defaultValue="2026-09-13T14:30"
-                        {...this.flags()} />
+                    {this.suggestedField('datetime-empty', field =>
+                        <DateTimePicker {...field} label="Empty" {...this.flags()} />
+                    )}
+                    {this.suggestedField('datetime-filled', field =>
+                        <DateTimePicker {...field} label="Filled"
+                            defaultValue="2026-09-13T14:30"
+                            {...this.flags()} />
+                    )}
                 </GroupBox>
         </GroupBox>
+    }
+
+    private suggestedField(id: string, control: FormFieldProps['control']): CapillaryUiChild {
+        return <FormField controlId={`gallery-field-${id}`} label={null} control={control}
+            className="gallery-suggestible" suggested={live(this.props.model.componentSuggested)} />
     }
 
     static dependencies = [
@@ -279,6 +348,7 @@ export class LineInputsPage extends Component<GalleryPageProps> {
         QuadCheckbox,
         Textbox,
         Dropdown,
+        FormField,
         Toggle,
         RadioGroup,
         ProgressBar,

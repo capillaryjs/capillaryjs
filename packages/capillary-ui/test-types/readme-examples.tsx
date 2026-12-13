@@ -158,6 +158,7 @@ class Results extends Component<ResultsProps> {
 
 const selectedView = new Emitter<'list' | 'grid'>('list')
 const unavailable = new Emitter(false)
+const unavailableReason = unavailable.map(value => value ? {reason: 'Selection is locked.'} : false as const)
 const mustChoose = new Emitter(true)
 const radioExample = <RadioGroup
     label="View"
@@ -166,7 +167,7 @@ const radioExample = <RadioGroup
         ['grid', 'Grid'],
     ]}
     valueEmitter={selectedView}
-    disabled={live(unavailable)}
+    disabled={live(unavailableReason)}
     required={live(mustChoose)}
 />
 

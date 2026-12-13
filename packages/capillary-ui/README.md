@@ -354,13 +354,33 @@ A readable emitter in child position updates only its owned DOM range:
 An emitter passed as a normal component prop remains the same object. Capillary UI does
 not inspect arbitrary prop values or discover dependencies implicitly.
 
+### Disabled controls
+
+Pass `false` or omit `disabled` to leave a control available. To disable it,
+pass `{reason: string}` with nonempty, localized user-facing text. The same
+`Disabled` type applies to live bindings and to disabled options, menu actions,
+navigation entries, and tabs.
+
+```tsx
+<Button label="Save" disabled={canSave ? false : {reason: 'Enter a project name before saving.'}} />
+```
+
+Component rendering rejects a bare `true` or a blank reason, including live
+updates. Native form fields and buttons retain native disabled behavior while
+their focusable hosts expose the explanation by keyboard and pointer. A disabled
+`Form` supplies its reason to its Capillary UI submit buttons. Dropdown and
+ComboBox expose disabled choice explanations from the enabled input. The
+framework still manages command busy state and repeat guards automatically.
+
 ### One-way live properties
 
 `live()` updates a DOM property or a component-declared live prop without
 rerendering its parent:
 
 ```tsx
-<Button label="Submit" disabled={live(submitting)} />
+const submitAvailability = new Emitter<Disabled>(false)
+
+<Button label="Submit" disabled={live(submitAvailability)} />
 <output title={live(summary)}>{summary}</output>
 ```
 
@@ -475,7 +495,7 @@ decoration; editable fields and ordinary Cancel buttons remain independent.
 `submitArguments({form, submitter, event})`. A pre-bound command needs no second
 sampler. Optional props are `id`, `name`, `label`, `disabled` (submission only),
 `disableWhileRunning`, `noValidate`, `formRef` and the normal command-error
-options. `disabled` does not disable an entire fieldset. Use an explicit fieldset
+options. `disabled` does not disable an entire fieldset. Use an explicit OptionGroup
 when the application requires locking edits. Native `formNoValidate` on a submit
 Button is respected. Programmatic submission must use `requestSubmit()`;
 native `form.submit()` bypasses both validation and the submit event.
@@ -501,12 +521,31 @@ also let an app-owned range-filter component reuse Textbox's value and label
 contract for a native range input.
 
 `FormField` requires `controlId`, `label` and a `control` function, with optional
-help/error/required props. The function receives `id`, `ariaDescribedBy`,
-`ariaInvalid` and `required`. Spread these onto Textbox/TextArea/Dropdown/Checkbox,
-or map them explicitly to native attributes. Do not add a second inner label.
-Control-owned errors append to, rather than replace, field descriptions.
-FormField's error is presentation; it does not invent a native validity rule.
-Use OptionGroup/fieldset for groups rather than labelling a composite as one input.
+`help`, `error`, `required` and `suggested` props. The function receives `id`,
+`ariaDescribedBy`, `ariaInvalid` and `required`. Spread these onto Textbox,
+TextArea, Dropdown, ComboBox, Checkbox, RadioGroup, Toggle, or a date/time picker,
+or map them explicitly to native attributes. Pass `label={null}` when the
+associated control supplies its own label, as RadioGroup does with its legend.
+Control-owned errors append to the field description, and validation remains
+application or native input policy. Use OptionGroup/fieldset for groups of
+controls.
+
+A `suggested` field has a palette-derived tint and an overlaid lightbulb badge
+that shares `--status-icon-size` with the error badge. Hover over the badge or
+focus it to see the localized review tooltip. Text, choice, and date/time
+inputs tint the value area. Their badge sits at the upper inline-end corner
+of the input surface. Checkboxes and radio groups tint the whole control and
+place the badge in an inline-end column beside the checkbox or selected radio.
+Each field or group has one badge. Assistive technology gets the localized
+“Suggested” description through the control association.
+
+An empty field can have both `required` and `suggested` set without throwing.
+An empty required control still fails normal validation when submitted.
+
+Supply `suggested` directly or through `live()`. The application controls the flag
+independently of value edits or submission and decides when to clear it. A palette can override
+`--palette-status-suggested`, which defaults to amber, and a theme can override
+`--input-background-suggested`.
 
 `FormLayout` aligns direct FormField children in two columns and stacks them in
 narrow containers. Give it an available width; contextual forms should have an
@@ -631,7 +670,7 @@ Do not pass async work as a synchronous `onSelect` handler. Use an explicit comm
 | `Dropdown<T>` | Labelled native select | Existing option/value props plus `changeCommand`, `disableWhileRunning`, `onChange`; `readOnly` retains focusability and restores the selected value; options may be static or a readable emitter with loading/error feedback |
 | `RadioButton` | Standalone native radio and label | Existing native state props plus `changeCommand`, `disableWhileRunning`, `onChange`; live: state, availability, `busy`, `error` |
 | `RadioGroup<T>` | Named native-radio fieldset owning one value | Existing option/value props plus `changeCommand`, `disableWhileRunning`, `onChange`; options are ordinary render data |
-| `Toggle<T>` | ARIA radio group rendered as toggle buttons | Existing option/value props plus `changeCommand`, `disableWhileRunning`, `onChange` |
+| `Toggle<T>` | ARIA radio group rendered as toggle buttons | Existing option/value props plus `changeCommand`, `disableWhileRunning`, `onChange`, `ariaDescribedBy`, `ariaInvalid` |
 | `Checkbox<T>` | Configurable keyboard-operable semantic state cycle, including ordinary boolean values | Existing symbol/value props plus `changeCommand`, `disableWhileRunning`, `onChange` |
 | `TriCheckbox` | Neutral/prefer/deny `FilterMode` cycle | Same public props as `Checkbox`, except fixed symbols |
 | `QuadCheckbox` | Neutral/prefer/require/deny `FilterMode` cycle | Same public props as `Checkbox`, except fixed symbols |
@@ -709,7 +748,7 @@ removing scrolling clears the generated focus entry, not an explicit override.
 | `TabPanel` | Tab list plus owned tabpanel sections | declarative `Tab` children or `tabs` definitions; value props, `mountPolicy`, `label`, `onChange` |
 
 `TabLine` supports Home, End, and orientation-appropriate arrow navigation and
-skips disabled tabs. `TabPanel` can register routed tabs when it is mounted in
+can focus disabled tabs to expose their reasons without selecting them. `TabPanel` can register routed tabs when it is mounted in
 a router-backed route scope. Its `mountPolicy` controls content lifetime while
 keeping every semantic tabpanel shell stable:
 
@@ -858,7 +897,7 @@ plain anchor for destinations outside the current router or origin: the
 router never intercepts it, no `aria-current` applies, and no router is
 required in the runtime. It has ordinary link tab order and no tab or
 ARIA-menu keyboard
-model. A disabled item is rendered as a visible non-link with
+model. A disabled item provides a keyboard-focusable label with
 `aria-disabled="true"`. The bar navigates only; it never locates or owns the
 content affected by a route. `href` is application-controlled and passed to
 the native anchor: destination trust, allowed URL schemes, availability, and
@@ -980,7 +1019,7 @@ virtualization, and server-specific wire policy remain application concerns.
 | `Popover` | Anchored native nonmodal top-layer panel | required `label`, `anchor: HTMLElement \| null`, `valueEmitter`/`defaultValue`, `id`, `initialFocusRef`, `onClose`, ordinary content children |
 | `Tooltip` | Noninteractive supplemental text | required `text`, `trigger({ariaDescribedBy, triggerRef})`; optional `id`, `delayMs` (350 ms); trigger keeps its own name and focus |
 | `Icon` | Decorative current-color intent glyph | required `name: IconName`; compose with an accessible control, not as a standalone named action |
-| `ProgressBar` | Labelled native progress with visual track | required `label`, `value` or `valueEmitter`, `max`, `valueText`; fills its available width; `null` is indeterminate; emitter-backed busy chrome (including determinate bars) requires `FetchState.Loading` |
+| `ProgressBar` | Labelled native progress with visual track | required `label`, `value` or `valueEmitter`, `max`, `valueText`, `ariaDescribedBy`; fills its available width; `null` is indeterminate; emitter-backed busy chrome (including determinate bars) requires `FetchState.Loading` |
 | `ThemePicker` | Select and await a Capillary UI theme link | value props, `options`, `label`/`ariaLabel`, live `disabled`/`readOnly`/`busy`/`error`, `targetDocument`, `onChange` |
 | `ColorPicker` | Select and replace a Capillary UI color link | same contract as `ThemePicker` |
 
@@ -990,7 +1029,8 @@ default native title hint; icons remain decorative and visible while busy. Suppo
 `IconName` values are `add`, `remove`, `close`, `delete`, `grip`, `pan`, `zoom-in`,
 `zoom-out`, `fit`, `reset`, `refresh`, `undo`, `redo`, `pin`, `connect`, `download`,
 `play`, `pause`, `first`, `previous`, `next`, `up`, `down`, `last`, `file`,
-`package`, `code`, `terminal`, `search`, `check`, `warning`, `info`, `error`.
+`package`, `code`, `terminal`, `search`, `check`, `warning`, `info`, `error`,
+`sparkle`, `lightbulb`.
 The record/status names are generic intentions: applications map their own roles
 to them and supply visible labels. For example, `package` can accompany a source
 snapshot; `search` means inspection rather than the unrelated zoom action. Unknown

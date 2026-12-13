@@ -185,12 +185,12 @@ export class OperationsView extends Component {
                             <Button icon="refresh" ariaLabel="Refresh results" appearance="subtle" command={this.feedback.refresh}/>
                             <span className="result-count">{v.total} records</span>
                             <Button icon="previous" ariaLabel="Previous" appearance="subtle"
-                                disabled={page <= 0}
+                                disabled={page <= 0 ? {reason: 'You are on the first page.'} : false}
                                 command={this.previousPage}
                             />
                             <span className="page-info">Page {page + 1}</span>
                             <Button icon="next" ariaLabel="Next" appearance="subtle"
-                                disabled={page >= lastPage}
+                                disabled={page >= lastPage ? {reason: 'You are on the last page.'} : false}
                                 command={this.nextPage}
                             />
                         </Toolbar>

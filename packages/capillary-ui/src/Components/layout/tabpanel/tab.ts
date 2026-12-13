@@ -1,3 +1,4 @@
+import type {Disabled} from '../../dialog/disabled.js'
 import {Component} from '../../component.js'
 import type {ComponentProps, CapillaryUiChild, Key} from '../../component.js'
 import type {LiteralRouteDescriptor} from '../../../routing/route.js'
@@ -5,7 +6,7 @@ import type {LiteralRouteDescriptor} from '../../../routing/route.js'
 export interface TabProps extends ComponentProps {
     id?: Key
     label?: CapillaryUiChild
-    disabled?: boolean
+    disabled?: Disabled
     route?: LiteralRouteDescriptor
 }
 

@@ -1,6 +1,9 @@
+import {AnchoredTooltip} from '../dialog/tooltip.js'
+import {disabledReason, disabledTooltip} from '../dialog/disabled.js'
+import type {Disabled} from '../dialog/disabled.js'
 import {Emitter} from '@capillaryjs/capillary'
 import {Component, css} from '../component.js'
-import type {CapillaryUiChild, ComponentProps, Key, LivePropContract, Ref} from '../component.js'
+import type {ComponentDependency, CapillaryUiChild, ComponentProps, Key, LivePropContract, Ref} from '../component.js'
 import {componentClass, controlId} from '../controlUtils.js'
 import {Button} from '../menu/button.js'
 import {MenuButton} from '../menu/menuButton.js'
@@ -24,7 +27,7 @@ export interface PanZoomViewportProps extends ComponentProps, LivePropContract<'
     zoomStep?: number
     panStep?: number
     height?: string
-    disabled?: boolean
+    disabled?: Disabled
     panEnabled?: boolean
     canStartPan?: (event: PointerEvent) => boolean
     interactionKey?: unknown
@@ -42,7 +45,7 @@ export class PanZoomToolbar extends DeclarativeRegion {}
 export class PanZoomViewport extends Component<PanZoomViewportProps> {
     static override hostName = 'panzoomviewport'
     static override liveProps = ['disabled'] as const
-    static override dependencies = [Button, MenuButton, PanZoomToolbar]
+    static override dependencies: ComponentDependency[] = [AnchoredTooltip, Button, MenuButton, PanZoomToolbar]
     readonly viewportId: string
     private readonly localCamera: Emitter<PanZoomCamera>
     private viewport: HTMLElement | null = null
@@ -104,12 +107,17 @@ export class PanZoomViewport extends Component<PanZoomViewportProps> {
         }
         const height = this.props.height ?? '32rem'
         if (typeof height !== 'string' || !height.trim()) throw new TypeError('Viewport height must be a nonempty CSS size')
-        const unavailable = !this.interactive || !this.ready, step = this.props.panStep ?? 80, Host = this.Host
+        const reason = disabledReason(this.props.disabled)
+        const unavailable = reason != null ? {reason} : !this.interactive
+            ? {reason: this.capillaryUiMessage('panZoomReadOnly')}
+            : !this.ready ? {reason: this.capillaryUiMessage('panZoomNotReady')} : false
+        const reasonId = `${this.viewportId}-disabled`
+        const step = this.props.panStep ?? 80, Host = this.Host
         return <Host className={componentClass(this.props) || null}>
             <div className="cap-viewport-toolbar" role="group" aria-label={this.capillaryUiMessage('panZoomControlsLabel')}>
-                <Button icon="zoom-out" appearance="subtle" ariaLabel={this.capillaryUiMessage('panZoomOutLabel')} disabled={unavailable || scale <= limits.minZoom} onClick={() => this.zoomTo(scale - (this.props.zoomStep ?? .25))}/>
+                <Button icon="zoom-out" appearance="subtle" ariaLabel={this.capillaryUiMessage('panZoomOutLabel')} disabled={unavailable || (scale <= limits.minZoom ? {reason: this.capillaryUiMessage('panZoomMinReached')} : false)} onClick={() => this.zoomTo(scale - (this.props.zoomStep ?? .25))}/>
                 <Button icon="reset" appearance="subtle" ariaLabel={this.capillaryUiMessage('panZoomResetLabel')} disabled={unavailable} onClick={() => this.reset()}/>
-                <Button icon="zoom-in" appearance="subtle" ariaLabel={this.capillaryUiMessage('panZoomInLabel')} disabled={unavailable || scale >= limits.maxZoom} onClick={() => this.zoomTo(scale + (this.props.zoomStep ?? .25))}/>
+                <Button icon="zoom-in" appearance="subtle" ariaLabel={this.capillaryUiMessage('panZoomInLabel')} disabled={unavailable || (scale >= limits.maxZoom ? {reason: this.capillaryUiMessage('panZoomMaxReached')} : false)} onClick={() => this.zoomTo(scale + (this.props.zoomStep ?? .25))}/>
                 <output aria-label={this.capillaryUiMessage('panZoomLevelLabel')}>{Math.round(scale * 100)}%</output>
                 <Button icon="fit" appearance="subtle" ariaLabel={this.capillaryUiMessage('panZoomFitLabel')} disabled={unavailable} onClick={() => this.fit()}/>
                 <MenuButton icon="pan" appearance="subtle" ariaLabel={this.capillaryUiMessage('panZoomPanLabel')} disabled={unavailable} items={[
@@ -121,7 +129,7 @@ export class PanZoomViewport extends Component<PanZoomViewportProps> {
                 {regions.toolbar}
             </div>
             <div id={this.viewportId} className="cap-viewport" role="region" aria-label={this.props.label} tabIndex={0} dir="ltr"
-                aria-describedby={[this.props.ariaDescribedBy, `${this.viewportId}-help`].filter(Boolean).join(' ')}
+                aria-describedby={[reason == null ? null : reasonId, this.props.ariaDescribedBy, `${this.viewportId}-help`].filter(Boolean).join(' ')}
                 style={{blockSize: height}} ref={this.captureViewport} data-panning={this.pan.dragging ? '' : null}
                 data-pan-enabled={this.interactive && this.props.panEnabled !== false ? '' : null}
                 onPointerDown={(event: PointerEvent) => this.beginPan(event)} onScroll={() => this.readScroll()}
@@ -130,6 +138,7 @@ export class PanZoomViewport extends Component<PanZoomViewportProps> {
                     <div className="cap-viewport-world" dir={this.textDirection} style={{width: `${this.props.worldWidth}px`, height: `${this.props.worldHeight}px`, transform: `scale(${scale})`}}>{content}</div>
                 </div>
             </div>
+            {disabledTooltip(reason, reasonId, 'previous')}
             <p id={`${this.viewportId}-help`} className="cap-viewport-help">{this.capillaryUiMessage('panZoomHelp')}</p>
         </Host>
     }

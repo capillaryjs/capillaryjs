@@ -157,10 +157,12 @@ export class MeridianModel {
         owner: this,
         purpose: 'Review harness required override',
     })
+    readonly controlAvailability = this.forceDisabled.map(value => value ? {reason: 'Controls are disabled by the demo setting.'} : false as const)
     readonly panelDisabled = new Emitter(false, {
         owner: this,
         purpose: 'Panel review disabled state',
     })
+    readonly summaryAvailability = this.panelDisabled.map(value => value ? {reason: 'The summary panel is disabled by the demo setting.'} : false as const)
     readonly statusFocusError = new Emitter<string | null>(null, {
         owner: this,
         purpose: 'Toggle review error state',
@@ -452,8 +454,10 @@ export class MeridianModel {
             this.registerSort,
             this.registerFilters,
             this.demoFetchState,
+            this.controlAvailability,
             this.forceDisabled,
             this.forceRequired,
+            this.summaryAvailability,
             this.panelDisabled,
             this.statusFocusError,
             this.clearScopeDialogOpen,

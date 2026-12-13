@@ -53,7 +53,7 @@ test('menus use action semantics, groups, disabled focus and keyboard navigation
         {id: 'class', label: 'Class', onSelect: () => count++},
         {id: 'sep', kind: 'separator'},
         {id: 'values', kind: 'group', label: 'Values', items: [
-            {id: 'type', label: 'Type', disabled: true, onSelect: () => count++},
+            {id: 'type', label: 'Type', disabled: {reason: 'This action is disabled for this test.'}, onSelect: () => count++},
             {id: 'enum', label: 'Enumeration', onSelect: () => count++},
         ]},
     ]}).attachTo(document.body)
@@ -182,7 +182,7 @@ test('controlled opening and disabled replacement preserve state and release sub
     await flush()
     assert.equal(open.get(), true)
     assert.equal(document.activeElement, actions()[0])
-    menu.setProps({...props, disabled: true})
+    menu.setProps({...props, disabled: {reason: 'This action is disabled for this test.'}})
     assert.equal(open.get(), false)
     menu.destroy()
     assert.equal(open.subscriberCount, 0)

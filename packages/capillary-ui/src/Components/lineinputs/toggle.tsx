@@ -1,6 +1,11 @@
+import {AnchoredTooltip} from '../dialog/tooltip.js'
+import {disabledHost, disabledReason, disabledTooltip} from '../dialog/disabled.js'
+import type {Disabled} from '../dialog/disabled.js'
 import {css} from '../component.js'
-import type {CapillaryUiChild, Key, LivePropContract} from '../component.js'
+import type {ComponentDependency, CapillaryUiChild, Key, LivePropContract} from '../component.js'
 import {LabeledInputControl} from './LabeledInputControl.js'
+import {inputDescription} from './inputDescription.js'
+import type {InputDescriptionProps} from './inputDescription.js'
 import {
     assertOptions,
     componentClass,
@@ -25,12 +30,13 @@ export type ToggleOption<TValue extends Key = string> = readonly [
 const toggleLiveProps = ['disabled', 'required', 'readOnly', 'busy', 'error'] as const
 
 interface ToggleCommonProps<TValue extends Key = string>
-    extends ValueControlProps<TValue>, LivePropContract<(typeof toggleLiveProps)[number]>, CommandInteractionOptions {
+    extends ValueControlProps<TValue>, LivePropContract<(typeof toggleLiveProps)[number]>,
+        CommandInteractionOptions, InputDescriptionProps {
     id?: string | number | null
     options?: readonly ToggleOption<TValue>[]
     label?: CapillaryUiChild
     ariaLabel?: string
-    disabled?: boolean
+    disabled?: Disabled
     required?: boolean
     /** Keeps the selected option focusable while preventing user changes. */
     readOnly?: boolean
@@ -48,7 +54,7 @@ export type ToggleProps<TValue extends Key = string> = ToggleCommonProps<TValue>
 /** Mutually exclusive button group with radio-group semantics. */
 export class Toggle<TValue extends Key = string> extends LabeledInputControl<ToggleProps<TValue>> {
     static override liveProps = toggleLiveProps
-    static override dependencies = [ErrorMessage]
+    static override dependencies: ComponentDependency[] = [AnchoredTooltip, ErrorMessage]
     readonly valueEmitter: ValueEmitter<TValue>
     readonly groupId: string
     readonly legendId: string
@@ -134,14 +140,16 @@ export class Toggle<TValue extends Key = string> extends LabeledInputControl<Tog
         const invocationError = this.commandPresentation.error(commandErrors)
         const isBusy = busy || commandRunning
         const displayedError = error ?? invocationError ?? commandError
-        const isDisabled = disabled || (commandRunning && disableWhileRunning)
+        const reason = disabledReason(disabled)
+        const isDisabled = reason != null || (commandRunning && disableWhileRunning)
         validateToggleOptions(options)
         const selectedValue = this.valueEmitter.get()
         const selectedIndex = Math.max(0,
             options.findIndex(([value]) => Object.is(value, selectedValue)))
 
+        const reasonId = `${this.groupId}-disabled`
         const Host = this.Host
-        return <Host id={this.groupId} className={componentClass(this.props) || null}>
+        return <Host {...disabledHost(reason, reasonId, label == null ? {label: this.props.ariaLabel} : {labelledBy: this.legendId})} id={this.groupId} className={componentClass(this.props) || null}>
             {label == null ? null : <cap-label id={this.legendId}>{label}</cap-label>}
             <cap-options
                 role="radiogroup"
@@ -151,8 +159,7 @@ export class Toggle<TValue extends Key = string> extends LabeledInputControl<Tog
                 aria-readonly={readOnly ? 'true' : null}
                 aria-busy={isBusy ? 'true' : null}
                 data-cap-busy-visible={this.presentBusy(isBusy && displayedError == null) ? '' : null}
-                aria-invalid={displayedError == null ? null : 'true'}
-                aria-describedby={displayedError == null ? null : this.errorId}
+                {...inputDescription(this.props, displayedError, this.errorId)}
             >{options.map(([value, optionLabel], index) => <button
                 key={String(value)}
                 type="button"
@@ -165,6 +172,7 @@ export class Toggle<TValue extends Key = string> extends LabeledInputControl<Tog
                     this.handleKeyDown(event, index, options)}
             >{optionLabel}</button>)}</cap-options>
             {displayedError == null ? null : <ErrorMessage id={this.errorId} error={displayedError} />}
+            {disabledTooltip(reason, reasonId)}
         </Host>
     }
 

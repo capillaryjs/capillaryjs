@@ -143,6 +143,11 @@
             overflow-y: auto;
         }
 
+        [data-cap-disabled-trigger]:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: -2px;
+        }
+
         label[data-cap] {
             user-select: none;
         }
@@ -469,6 +474,30 @@ cap-button > button {
             }
         }
 
+cap-tooltip { display: contents; }
+
+cap-tooltipsurface { display: contents; }
+        cap-tooltipsurface > [popover] {
+            position: fixed;
+            inset: auto;
+            margin: 0;
+            inline-size: max-content;
+            max-inline-size: min(28rem, calc(100vw - 1rem));
+            box-sizing: border-box;
+            overflow: auto;
+            padding: var(--panel-padding, .75rem);
+            color: var(--panel-color, inherit);
+            background: var(--panel-background, Canvas);
+            border: var(--panel-border, 1px solid CanvasText);
+            border-radius: var(--panel-radius, .4rem);
+            box-shadow: var(--dialog-shadow);
+            font: inherit;
+        }
+        cap-tooltipsurface > [popover]::backdrop { background: transparent; }
+        @media (forced-colors: active) { cap-tooltipsurface > [popover] { border: 1px solid CanvasText; } }
+
+cap-tooltipsurface > [popover] { max-inline-size: min(22rem, calc(100vw - 1rem)); padding: .4rem .6rem; white-space: pre-line; }
+
 cap-error {
             position: absolute;
             z-index: 1200;
@@ -488,8 +517,8 @@ cap-error {
         cap-error > cap-erroricon {
             position: absolute;
             display: flex;
-            width: 1rem;
-            height: 1rem;
+            inline-size: var(--status-icon-size, 1rem);
+            block-size: var(--status-icon-size, 1rem);
             font-size: .9rem;
             color: var(--error-contrast);
             background: var(--error-color);

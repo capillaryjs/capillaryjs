@@ -14,6 +14,7 @@
       --palette-status-negative: #b3261e;
       --palette-status-positive: #287a3c;
       --palette-status-neutral: #64748b;
+      --palette-status-suggested: #d68a00;
       --palette-primary-500: #2989d8;
       /* 0 removes primary hue from the three muted chrome surfaces; 1 retains
          their calibrated palette tint. Palette files may choose a value in
@@ -116,6 +117,7 @@
     --negative-color: var(--palette-status-negative, #b3261e);
     --positive-color: var(--palette-status-positive, #287a3c);
     --neutral-status-color: var(--palette-status-neutral, #64748b);
+    --status-icon-size: 1rem;
     --error-color: var(--negative-color);
     --error-contrast: var(--palette-contrast-light, #fff);
     /* Error state needs a lightness and spatial signal as well as a hue. This
@@ -198,6 +200,7 @@
 
     /* Input components */
     --input-background: #fff;
+    --input-background-suggested: color-mix(in srgb, var(--input-background) 86%, var(--palette-status-suggested));
     --input-color: var(--text-color);
     --input-border: 1px solid #aaa;
     --input-shadow: none;

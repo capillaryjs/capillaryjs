@@ -9,14 +9,21 @@ export interface TooltipTriggerProps {
     ariaDescribedBy: string
     triggerRef: (element: HTMLElement | null) => void
 }
-export interface TooltipProps extends ComponentProps {
+interface TooltipBaseProps extends ComponentProps {
     text: string
-    trigger: (props: TooltipTriggerProps) => CapillaryUiChild
     /** Supplemental text appears after this delay on hover or focus. Default 350 ms. */
     delayMs?: number
     id?: string
     children?: never
 }
+export interface TooltipProps extends TooltipBaseProps {
+    trigger: (props: TooltipTriggerProps) => CapillaryUiChild
+}
+
+interface AnchoredTooltipProps extends TooltipBaseProps {
+    anchor: 'parent' | 'previous'
+}
+
 interface TooltipSurfaceProps extends PopoverProps {
     text: string
     enter: () => void
@@ -38,12 +45,12 @@ class TooltipSurface extends Popover<TooltipSurfaceProps> {
         }
     }
     static override css = css`
-        & > [popover] { max-inline-size: min(22rem, calc(100vw - 1rem)); padding: .4rem .6rem; }
+        & > [popover] { max-inline-size: min(22rem, calc(100vw - 1rem)); padding: .4rem .6rem; white-space: pre-line; }
     `
 }
 
 /** Noninteractive supplemental text; the trigger retains its own accessible name. */
-export class Tooltip extends Component<TooltipProps> {
+abstract class TooltipBase<TProps extends TooltipBaseProps> extends Component<TProps> {
     static override hostName = 'tooltip'
     static override dependencies = [TooltipSurface]
     readonly tooltipId: string
@@ -58,15 +65,16 @@ export class Tooltip extends Component<TooltipProps> {
     private detachEscape: (() => void) | null = null
     private showTimer: ReturnType<typeof setTimeout> | null = null
     private closeTimer: ReturnType<typeof setTimeout> | null = null
-    constructor(props: TooltipProps) {
+    constructor(props: TProps) {
         super(props)
         this.tooltipId = controlId('tooltip', props.id)
         this.validate()
     }
+    protected abstract renderTrigger(props: TooltipTriggerProps): CapillaryUiChild
+    protected get anchor(): AnchoredTooltipProps['anchor'] | undefined { return undefined }
     initialize(): void { this.watch(this.open) }
     private validate(): void {
         if (typeof this.props.text !== 'string' || !this.props.text.trim()) throw new TypeError('Tooltip requires nonempty plain text')
-        if (typeof this.props.trigger !== 'function') throw new TypeError('Tooltip requires a trigger factory')
         const delay = this.props.delayMs ?? 350
         if (!Number.isFinite(delay) || delay < 0) throw new RangeError('Tooltip delayMs must be non-negative and finite')
     }
@@ -78,15 +86,19 @@ export class Tooltip extends Component<TooltipProps> {
         this.hover = false; this.overTip = false; this.focus = false; this.dismissed = false
         this.open.set(false)
         if (!element || this.disposed) return
-        this.focus = element.contains(element.ownerDocument.activeElement)
+        this.focus = this.anchor === 'parent' ? element === element.ownerDocument.activeElement
+            : element.contains(element.ownerDocument.activeElement)
         this.detachTrigger.push(
             this.listenWhile(element, 'pointerenter', () => {this.hover = true; this.reconcile()}),
             this.listenWhile(element, 'pointerleave', () => {this.hover = false; this.reconcile()}),
-            this.listenWhile(element, 'focusin', () => {this.focus = true; this.reconcile()}),
+            this.listenWhile(element, 'focusin', event => {
+                if (this.anchor === 'parent' && event.target !== element) return
+                this.focus = true; this.reconcile()
+            }),
             this.listenWhile(element, 'pointerdown', () => this.dismiss()),
             this.listenWhile(element, 'click', () => this.dismiss()),
             this.listenWhile<FocusEvent>(element, 'focusout', event => {
-                if (element.contains(event.relatedTarget as Node | null)) return
+                if (this.anchor !== 'parent' && element.contains(event.relatedTarget as Node | null)) return
                 this.focus = false; this.reconcile()
             }),
         )
@@ -96,7 +108,7 @@ export class Tooltip extends Component<TooltipProps> {
         this.validate()
         const Host = this.Host
         return <Host className={componentClass(this.props) || null}>
-            {this.props.trigger({ariaDescribedBy: this.tooltipId, triggerRef: this.captureTrigger})}
+            {this.renderTrigger({ariaDescribedBy: this.tooltipId, triggerRef: this.captureTrigger})}
             <TooltipSurface id={this.tooltipId} label={this.props.text} text={this.props.text}
                 anchor={this.triggerElement} valueEmitter={this.open}
                 enter={() => {this.overTip = true; this.reconcile()}}
@@ -104,8 +116,19 @@ export class Tooltip extends Component<TooltipProps> {
                 onClose={() => {if (!this.disposed && (this.hover || this.focus)) this.dismissed = true}}/>
         </Host>
     }
-    afterMount(): void { this.syncEscape() }
-    afterUpdate(): void { this.syncEscape() }
+    afterMount(): void {
+        if (this.anchor != null) queueMicrotask(() => this.syncAnchor())
+        this.syncEscape()
+    }
+    afterUpdate(): void {
+        this.syncAnchor()
+        this.syncEscape()
+    }
+    private syncAnchor(): void {
+        if (this.disposed || this.anchor == null || !(this.dom instanceof HTMLElement)) return
+        const anchor = this.anchor === 'parent' ? this.dom.parentElement : this.dom.previousElementSibling
+        this.captureTrigger(anchor instanceof HTMLElement ? anchor : null)
+    }
     private syncEscape(): void {
         if (!this.open.get()) {this.detachEscape?.(); this.detachEscape = null; return}
         const doc = this.triggerElement?.ownerDocument
@@ -148,4 +171,27 @@ export class Tooltip extends Component<TooltipProps> {
         this.triggerElement = null; this.open.dispose()
     }
     static override css = css`& { display: contents; }`
+}
+
+/** Supplemental text for a trigger supplied by the caller. */
+export class Tooltip extends TooltipBase<TooltipProps> {
+    constructor(props: TooltipProps) {
+        super(props)
+        this.validateTrigger()
+    }
+
+    private validateTrigger(): void {
+        if (typeof this.props.trigger !== 'function') throw new TypeError('Tooltip requires a trigger factory')
+    }
+
+    protected override renderTrigger(props: TooltipTriggerProps): CapillaryUiChild {
+        this.validateTrigger()
+        return this.props.trigger(props)
+    }
+}
+
+/** @internal Used to describe built-in controls without changing their DOM anatomy. */
+export class AnchoredTooltip extends TooltipBase<AnchoredTooltipProps> {
+    protected override get anchor(): AnchoredTooltipProps['anchor'] { return this.props.anchor }
+    protected override renderTrigger(): null { return null }
 }

@@ -1,3 +1,5 @@
+import {disabledReason} from '../dialog/disabled.js'
+import type {Disabled} from '../dialog/disabled.js'
 import {Emitter} from '@capillaryjs/capillary'
 import {Component, css} from '../component.js'
 import type {CapillaryUiChild, ComponentProps, LivePropContract, Ref} from '../component.js'
@@ -18,7 +20,7 @@ interface FormCommonProps<TArguments> extends ComponentProps, CommandInteraction
     name?: string
     submitCommand: CommandAction<TArguments>
     onSubmit?: never
-    disabled?: boolean
+    disabled?: Disabled
     /** Guards repeat submission; it does not disable editable values or Cancel. */
     disableWhileRunning?: boolean
     noValidate?: boolean
@@ -39,9 +41,9 @@ export class Form<TArguments = void> extends Component<FormProps<TArguments>> {
     private readonly invocationError = new Emitter<unknown>(null)
     private readonly invocation = new CommandInvocationPresentation(() => this.syncInvocation())
     private readonly settings = new Emitter({source: commandSource(this.props.submitCommand)!,
-        disabled: this.props.disabled ?? false, guardRunning: this.props.disableWhileRunning !== false,
+        disabledReason: disabledReason(this.props.disabled), guardRunning: this.props.disableWhileRunning !== false,
         errorsInline: this.props.commandErrors !== 'external'}, {
-        equals: (left, right) => left.source === right.source && left.disabled === right.disabled
+        equals: (left, right) => left.source === right.source && left.disabledReason === right.disabledReason
             && left.guardRunning === right.guardRunning && left.errorsInline === right.errorsInline,
     })
 
@@ -66,7 +68,8 @@ export class Form<TArguments = void> extends Component<FormProps<TArguments>> {
     }
     render(): CapillaryUiChild {
         const source = commandSource(this.props.submitCommand)!
-        this.settings.set({source, disabled: this.props.disabled ?? false,
+        const reason = disabledReason(this.props.disabled)
+        this.settings.set({source, disabledReason: reason,
             guardRunning: this.props.disableWhileRunning !== false, errorsInline: this.props.commandErrors !== 'external'})
         this.invocation.reconcile(this.props.submitCommand)
         const error = this.props.commandErrors === 'external' ? null : this.invocationError.get() ?? this.snapshot(source).error

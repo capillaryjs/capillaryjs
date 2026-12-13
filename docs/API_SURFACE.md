@@ -182,6 +182,11 @@ Notable public behavior:
   UI; reserve raw native markup for semantic document content or a concrete
   component-contract gap. Extract repeated nontrivial behavior at its second use;
   trivial semantic fragments may stay inline.
+- Application `disabled` accepts the exported `Disabled` type, either `false`
+  or `{reason: string}` with nonempty text. Controls present the reason in a
+  keyboard-accessible tooltip. This also applies to live bindings and supported
+  item descriptors. Disabled forms pass the reason to their Capillary UI submit
+  buttons. See [Disabled controls](../packages/capillary-ui/README.md#disabled-controls).
 - `busy` is live presentation state on actions, input/choice controls, date/time
   controls, collections, tabs, table headers/filters and `OptionGroup`. Inputs
   and selections remain usable. Button guards activation by default;
@@ -211,6 +216,7 @@ Notable public behavior:
   `ariaControls`, `ariaExpanded` and `ariaHasPopup` describe the native opener.
   The closed `IconName` vocabulary includes generic record/status names `file`,
   `package`, `code`, `terminal`, `search`, `check`, `warning`, `info`, `error`,
+  `sparkle`, `lightbulb`,
   alongside the existing action/navigation names. `IconProps.name` is required;
   unknown names are rejected at runtime as well as by TypeScript. Compose icons
   with visible text using `TreeView.renderItem`, `Panel.header`, or rich
@@ -317,11 +323,18 @@ ariaDescribedBy. Native submit() bypasses this adapter; use requestSubmit().
 `TextArea` follows Textbox's string/change-command contract with native multiline
 rows/cols/wrap/spellCheck, textarea ref, and focus/blur callbacks. Textbox also
 exposes native `list`, `autoCapitalize`, `spellCheck`, `min`, `max`, and `step`.
-Textbox/TextArea/Dropdown/Checkbox
-accept ariaDescribedBy/ariaInvalid for outer field associations. `FormField`
-requires controlId/label/control and supplies id/required/description/invalid
-props to the explicit control factory; help/error remain presentation, not domain
-validation. `FormLayout` supplies width-dependent aligned/stacked fields.
+Textbox, TextArea, Dropdown, ComboBox, Checkbox, RadioGroup, Toggle and date/time pickers accept
+`ariaDescribedBy` and `ariaInvalid` for outer field associations. `FormField`
+requires `controlId`, `label` and `control` and supplies ID, required, description
+and invalid props to the control factory. Pass `label={null}` when the associated
+control supplies its own label. The live `suggested` prop adds a palette-derived
+tint, an overlaid lightbulb badge with a localized review tooltip, and an
+accessible “Suggested” description.
+An empty field can be required and suggested without throwing. Normal
+required validation still applies at submission.
+The tint defaults to amber and palettes can supply their own anchor.
+Applications own validation, values and when suggestion state clears.
+`FormLayout` supplies width-dependent aligned and stacked fields.
 
 `ComboBox<TValue extends string | number = string>` accepts nullable value-control
 state and readonly plain/live `ComboBoxOption<TValue>[]` (including an undefined

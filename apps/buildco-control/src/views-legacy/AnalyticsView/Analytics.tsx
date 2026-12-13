@@ -109,8 +109,8 @@ export class Analytics extends Component<ComponentProps & {
                           </div>}/>
                 {count > 30 && <div className="pager">
                     <span>{page * 30 + 1}–{Math.min(count, (page + 1) * 30)} of {count.toLocaleString()}</span><Button
-                    label="Previous records" disabled={page === 0} onClick={() => this.page.set(page - 1)}/><Button
-                    label="Next records" disabled={(page + 1) * 30 >= count} onClick={() => this.page.set(page + 1)}/>
+                    label="Previous records" disabled={page === 0 ? {reason: 'You are on the first page.'} : false} onClick={() => this.page.set(page - 1)}/><Button
+                    label="Next records" disabled={(page + 1) * 30 >= count ? {reason: 'You are on the last page.'} : false} onClick={() => this.page.set(page + 1)}/>
                 </div>}
             </div>
         </div>;

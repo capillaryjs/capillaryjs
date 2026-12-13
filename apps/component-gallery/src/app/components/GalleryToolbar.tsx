@@ -56,6 +56,10 @@ export class GalleryToolbar extends Component<GalleryToolbarProps> {
                     valueEmitter={flagCheckboxState(model.componentRequired)} />
                 <Checkbox label="Read-only"
                     valueEmitter={flagCheckboxState(model.componentReadOnly)} />
+                <Checkbox label="Suggested"
+                    valueEmitter={flagCheckboxState(model.componentSuggested)}
+                    disabled={this.read(model.activePage) === 'line-inputs' ? false
+                        : {reason: 'Suggested applies to the fields on the Line inputs page.'}} />
                 <Checkbox label="Busy override"
                     valueEmitter={flagCheckboxState(model.componentBusyFlag)} />
                 <Checkbox label="Validation error"

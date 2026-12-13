@@ -1,5 +1,9 @@
+import {AnchoredTooltip} from '../dialog/tooltip.js'
+import {disabledReason, disabledTooltip} from '../dialog/disabled.js'
+import {controlId} from '../controlUtils.js'
+import type {Disabled} from '../dialog/disabled.js'
 import {Component, css} from '../component.js'
-import type {ComponentProps, CapillaryUiChild, Key} from '../component.js'
+import type {ComponentDependency, ComponentProps, CapillaryUiChild, Key} from '../component.js'
 import type {CapillaryUiLayoutParticipantProps} from '../layout/layoutTraits.js'
 import {layoutParticipantClass} from '../controlUtils.js'
 import {RouteLink} from '../../routing/RouteLink.js'
@@ -25,7 +29,7 @@ export function isExternalDestination(value: unknown): value is ExternalDestinat
 interface NavigationBarItemBase {
     id: Key
     label: CapillaryUiChild
-    disabled?: boolean
+    disabled?: Disabled
     target?: string
     download?: string | boolean
     title?: string
@@ -57,6 +61,8 @@ export interface NavigationBarProps extends ComponentProps, CapillaryUiLayoutPar
 export class NavigationBar extends Component<NavigationBarProps> {
     static override liveProps: readonly string[] = []
 
+    private readonly reasonId = controlId('navigation-disabled')
+
     constructor(props: NavigationBarProps) {
         super(props)
         validateNavigation(props)
@@ -67,31 +73,36 @@ export class NavigationBar extends Component<NavigationBarProps> {
         const Host = this.Host
         return <Host className={layoutParticipantClass(this.props) || null}>
             <nav aria-label={this.props.label}>
-                <ul>{this.props.items.map((item) => <li key={String(item.id)}>
-                    {item.disabled
-                        ? <span aria-disabled="true" title={item.title}>{item.label}</span>
-                        : isExternalDestination(item.to)
-                            ? <a
-                                href={item.to.href}
-                                {...(item.target == null ? {} : {target: item.target})}
-                                {...(item.download == null ? {} : {download: item.download})}
-                                {...(item.title == null ? {} : {title: item.title})}
-                                {...(item.onClick == null ? {} : {onClick: item.onClick})}
-                            >{item.label}</a>
-                            : <RouteLink
-                                to={item.to}
-                                {...(item.exact == null ? {} : {exact: item.exact})}
-                                {...(item.target == null ? {} : {target: item.target})}
-                                {...(item.download == null ? {} : {download: item.download})}
-                                {...(item.title == null ? {} : {title: item.title})}
-                                {...(item.onClick == null ? {} : {onClick: item.onClick})}
-                            >{item.label}</RouteLink>}
-                </li>)}</ul>
+                <ul>{this.props.items.map((item, index) => {
+                    const reason = disabledReason(item.disabled)
+                    const reasonId = `${this.reasonId}-${index}`
+                    return <li key={String(item.id)}>
+                        {reason != null
+                            ? <span role="link" tabIndex={0} aria-disabled="true" aria-describedby={reasonId}>{item.label}</span>
+                            : isExternalDestination(item.to)
+                                ? <a
+                                    href={item.to.href}
+                                    {...(item.target == null ? {} : {target: item.target})}
+                                    {...(item.download == null ? {} : {download: item.download})}
+                                    {...(item.title == null ? {} : {title: item.title})}
+                                    {...(item.onClick == null ? {} : {onClick: item.onClick})}
+                                >{item.label}</a>
+                                : <RouteLink
+                                    to={item.to}
+                                    {...(item.exact == null ? {} : {exact: item.exact})}
+                                    {...(item.target == null ? {} : {target: item.target})}
+                                    {...(item.download == null ? {} : {download: item.download})}
+                                    {...(item.title == null ? {} : {title: item.title})}
+                                    {...(item.onClick == null ? {} : {onClick: item.onClick})}
+                                >{item.label}</RouteLink>}
+                        {disabledTooltip(reason, reasonId, 'previous')}
+                    </li>
+                })}</ul>
             </nav>
         </Host>
     }
 
-    static dependencies = [RouteLink]
+    static dependencies: ComponentDependency[] = [AnchoredTooltip, RouteLink]
     static override hostName = 'navigation-bar'
 
     static override css = css`

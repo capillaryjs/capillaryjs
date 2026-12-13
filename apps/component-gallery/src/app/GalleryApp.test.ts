@@ -61,12 +61,13 @@ test('gallery shell mounts the line-inputs page with islands and toolbar', async
     const headerToggles = document.querySelectorAll('.gallery-controls cap-toggle')
     assert.equal(headerToggles.length, 2, 'layout and data-state toggles')
     const flagInputs = document.querySelectorAll('.gallery-flag-group input')
-    assert.equal(flagInputs.length, 5, 'component-state flags')
+    assert.equal(flagInputs.length, 6, 'component-state flags')
 
     // The line-inputs page renders its state matrix
     assert.ok(document.querySelector('#gallery-checkboxes'), 'checkbox panel')
     assert.ok(document.querySelector('#gallery-basic-inputs'), 'basic inputs panel')
     assert.ok(document.querySelector('#gallery-date-time'), 'date/time panel')
+    assert.equal(document.querySelectorAll('#gallery-line-inputs cap-formfield').length, 31, 'suggestible line inputs')
     assert.ok(document.querySelector('cap-tricheckbox'), 'tri-state checkbox')
     assert.ok(document.querySelector('cap-quadcheckbox'), 'quad-state checkbox')
     assert.ok(document.querySelector('cap-datepicker'), 'date picker')

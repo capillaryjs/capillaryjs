@@ -87,7 +87,7 @@ export const demo = {
     progress: new Emitter<number | null>(null),
 };
 export const flags = {
-    disabled: demo.disabled.map(v => v === "on"),
+    disabled: demo.disabled.map(v => v === "on" ? {reason: 'Controls are disabled by the demo setting.'} : false),
     required: demo.required.map(v => v === "on"),
     error: demo.error.map(v => v === "on" ? "Demonstration validation error" : null),
 };

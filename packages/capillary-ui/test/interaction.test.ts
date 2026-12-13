@@ -148,7 +148,7 @@ test('explicit busy guards actions by default but permits an intentional replace
     buttons[1]!.click()
     assert.equal(count, 1)
     assert.equal(buttons[1]!.getAttribute('aria-busy'), 'true')
-    replacement.setProps({label: 'Replace', busy: true, disableWhileRunning: false, disabled: true, onClick: () => count++})
+    replacement.setProps({label: 'Replace', busy: true, disableWhileRunning: false, disabled: {reason: 'This action is disabled for this test.'}, onClick: () => count++})
     buttons[1]!.click()
     assert.equal(count, 1, 'explicit disabled always wins')
     guarded.destroy(); replacement.destroy()

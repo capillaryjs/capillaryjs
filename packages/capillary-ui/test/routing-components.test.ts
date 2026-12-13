@@ -86,7 +86,7 @@ describe('routed Capillary UI components', () => {
                                 id: 'disabled',
                                 label: 'Disabled',
                                 to: routeTarget(disabledRoute),
-                                disabled: true,
+                                disabled: {reason: 'This action is disabled for this test.'},
                             },
                         ],
                     }),
@@ -106,7 +106,7 @@ describe('routed Capillary UI components', () => {
                                 route: secondRoute,
                                 content: h(ViewProbe, {name: 'Second view'}),
                             },
-                            {id: 'disabled', route: disabledRoute, disabled: true},
+                            {id: 'disabled', route: disabledRoute, disabled: {reason: 'This action is disabled for this test.'}},
                         ],
                     }),
                 )
@@ -555,7 +555,7 @@ describe('routed Capillary UI components', () => {
                     id: 'offline',
                     label: 'Offline',
                     to: {kind: 'external', href: 'https://offline.example/'},
-                    disabled: true,
+                    disabled: {reason: 'This action is disabled for this test.'},
                 },
             ],
         })

@@ -17,7 +17,7 @@ export class PortfolioSummaryPanel extends Component<PortfolioSummaryPanelProps>
             ? 'No changes in scope'
             : `${completed} of ${scoped.length} completed`
 
-        return <Panel island header="Portfolio summary" disabled={live(model.panelDisabled)}>
+        return <Panel island header="Portfolio summary" disabled={live(model.summaryAvailability)}>
             <div class="portfolio-summary-content">
                 <div class="metric-row">
                     <p><strong>{scoped.length}</strong><span>Changes in scope</span></p>

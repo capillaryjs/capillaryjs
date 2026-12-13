@@ -41,7 +41,7 @@ export class ScopeSidebar extends Component<ScopeSidebarProps> {
             <SidebarToolbar><Toolbar label="Scope actions">
                 <Button
                     label="Clear scope"
-                    disabled={live(model.forceDisabled)}
+                    disabled={live(model.controlAvailability)}
                     onClick={() => model.clearScopeDialogOpen.set(
                         true,
                         'scope clear requested',

@@ -29,9 +29,9 @@ export class ChangeSummaryPanel extends Component<ChangeSummaryPanelProps> {
             header="Change summary"
         >
             <PanelToolbar><Toolbar label="Change actions">
-                <Button label="Edit change" disabled />
-                <Button label="Advance change" disabled />
-                <Button label="More change actions" disabled />
+                <Button label="Edit change" disabled={{reason: 'This preview does not edit changes.'}} />
+                <Button label="Advance change" disabled={{reason: 'This preview does not edit changes.'}} />
+                <Button label="More change actions" disabled={{reason: 'This preview does not edit changes.'}} />
             </Toolbar></PanelToolbar>
             <div class="change-summary-heading">
                 <p class="eyebrow">{change.id}</p>

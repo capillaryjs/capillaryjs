@@ -78,7 +78,7 @@ test('fit requests remain pending while hidden and execute once after a nonzero 
 
 test('disabled and controlled read-only viewports cannot change camera through controls or native scroll', () => {
     const ref: {current: HTMLElement | null} = {current: null}
-    const props = {label: 'Frozen canvas', worldWidth: 1200, worldHeight: 800, viewportRef: ref, disabled: true}
+    const props = {label: 'Frozen canvas', worldWidth: 1200, worldHeight: 800, viewportRef: ref, disabled: {reason: 'This action is disabled for this test.'}}
     const viewport = new PanZoomViewport(props).attachTo(document.body)
     Object.defineProperties(ref.current!, {clientWidth: {value: 400}, clientHeight: {value: 300}})
     viewport.afterUpdate(); viewport.zoomTo(2); viewport.panBy(100, 100)

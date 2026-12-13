@@ -14,6 +14,7 @@ export interface ProgressBarProps extends ComponentProps {
     valueEmitter?: ReadableEmitter<number | null, unknown>
     max?: number
     valueText?: string
+    ariaDescribedBy?: string
 }
 
 /** Labelled native progress indicator with determinate and indeterminate modes. */
@@ -58,6 +59,7 @@ export class ProgressBar extends LineControl<ProgressBarProps> {
                 aria-busy={busy ? 'true' : null}
                 data-cap-busy-visible={this.presentBusy(busy) ? '' : null}
                 aria-valuetext={valueText}
+                aria-describedby={this.props.ariaDescribedBy}
             >{valueText}</progress>
             <cap-content aria-hidden="true">
                 <cap-progress

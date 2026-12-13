@@ -33,12 +33,12 @@ export class RegisterControlsPanel extends Component<RegisterControlsPanelProps>
             <PanelToolbar><Toolbar label="Register actions">
                 <Button
                     label="Reset filters"
-                    disabled={live(model.forceDisabled)}
+                    disabled={live(model.controlAvailability)}
                     onClick={() => model.clearRegisterFilters()}
                 />
                 <Button
                     label="Select next critical"
-                    disabled={live(model.forceDisabled)}
+                    disabled={live(model.controlAvailability)}
                     onClick={() => model.selectNextCritical()}
                 />
                 <Button
@@ -56,14 +56,14 @@ export class RegisterControlsPanel extends Component<RegisterControlsPanelProps>
                     autoComplete="off"
                     inputMode="search"
                     valueEmitter={model.registerSearch}
-                    disabled={live(model.forceDisabled)}
+                    disabled={live(model.controlAvailability)}
                     required={live(model.forceRequired)}
                     onInput={(value) => model.note(`Search → ${value || 'empty'}`)}
                 />
                 <Dropdown
                     label="Risk focus"
                     valueEmitter={model.riskFocus}
-                    disabled={live(model.forceDisabled)}
+                    disabled={live(model.controlAvailability)}
                     required={live(model.forceRequired)}
                     options={[
                         {value: 'all', label: 'All risks'},
@@ -78,7 +78,7 @@ export class RegisterControlsPanel extends Component<RegisterControlsPanelProps>
                     label="Needs attention only"
                     valueEmitter={model.attentionOnly}
                     symbols={attentionSymbols}
-                    disabled={live(model.forceDisabled)}
+                    disabled={live(model.controlAvailability)}
                     required={live(model.forceRequired)}
                     onChange={(value) => model.note(`Attention filter → ${value}`)}
                 />

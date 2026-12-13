@@ -58,13 +58,13 @@ export class DemoHarness extends Component<DemoHarnessProps> {
                 <ThemePicker
                     label="Theme"
                     valueEmitter={model.themeSelection}
-                    disabled={live(model.forceDisabled)}
+                    disabled={live(model.controlAvailability)}
                     onChange={(theme) => model.note(`Theme → ${theme}`)}
                 />
                 <ColorPicker
                     label="Colour"
                     valueEmitter={model.colorSelection}
-                    disabled={live(model.forceDisabled)}
+                    disabled={live(model.controlAvailability)}
                     onChange={(color) => model.note(`Colour → ${color}`)}
                 />
             </fieldset>

@@ -68,8 +68,8 @@ export class ErrorMessage extends Component<ErrorMessageProps> {
         cap-error > cap-erroricon {
             position: absolute;
             display: flex;
-            width: 1rem;
-            height: 1rem;
+            inline-size: var(--status-icon-size, 1rem);
+            block-size: var(--status-icon-size, 1rem);
             font-size: .9rem;
             color: var(--error-contrast);
             background: var(--error-color);

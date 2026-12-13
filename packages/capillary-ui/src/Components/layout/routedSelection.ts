@@ -1,3 +1,4 @@
+import type {Disabled} from '../dialog/disabled.js'
 import type {CapillaryUiChild, Key} from '../component.js'
 import {Component, h} from '../component.js'
 import type {ValueEmitter} from '../controlUtils.js'
@@ -9,7 +10,7 @@ export type ContentMountPolicy = 'eager' | 'lazy' | 'active-only'
 
 export interface RoutedSelectionItem {
     id: Key
-    disabled: boolean
+    disabled: Disabled
     route?: LiteralRouteDescriptor
 }
 
@@ -116,7 +117,7 @@ export class RoutedSelectionController<TItem extends RoutedSelectionItem> {
             this.owner,
             routed.map((item) => ({
                 route: item.route,
-                disabled: item.disabled,
+                disabled: Boolean(item.disabled),
                 active: () => Object.is(this.valueEmitter.get(), item.id),
                 activate: () => {
                     this.valueEmitter.set(item.id, this.options.restoredCause)

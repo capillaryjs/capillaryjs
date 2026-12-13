@@ -1,5 +1,8 @@
+import {AnchoredTooltip} from '../../dialog/tooltip.js'
+import {disabledReason, disabledTooltip} from '../../dialog/disabled.js'
+import type {Disabled} from '../../dialog/disabled.js'
 import {Component, css} from '../../component.js'
-import type {ComponentProps, CapillaryUiChild, Key, LivePropContract} from '../../component.js'
+import type {ComponentDependency, ComponentProps, CapillaryUiChild, Key, LivePropContract} from '../../component.js'
 import {StatusPresentation} from '../../status/statusPresentation.js'
 import {BusyIdentity} from '../../status/busyIdentity.js'
 import {
@@ -12,7 +15,7 @@ import type {ValueControlProps, ValueEmitter} from '../../controlUtils.js'
 export interface TabLineTab {
     id: Key
     label?: CapillaryUiChild
-    disabled?: boolean
+    disabled?: Disabled
     busy?: boolean
 }
 
@@ -32,7 +35,7 @@ export interface TabLineProps extends ValueControlProps<Key | null>, LivePropCon
 export class TabLine extends Component<TabLineProps> {
     private readonly busyTabs = new BusyIdentity()
     static override liveProps = ['busy'] as const
-    static override dependencies = [StatusPresentation]
+    static override dependencies: ComponentDependency[] = [AnchoredTooltip, StatusPresentation]
     readonly valueEmitter: ValueEmitter<Key | null>
     readonly activeTabEmitter: ValueEmitter<Key | null>
 
@@ -81,52 +84,48 @@ export class TabLine extends Component<TabLineProps> {
         const busyTabs = tabs.filter(tab => tab.busy || (this.props.busy && Object.is(activeTabId, tab.id)))
         const visibleBusy = this.presentBusy(busyTabs.length > 0, 'tabs', this.busyTabs.for(busyTabs.map(tab => tab.id)))
 
+        const focusId = activeTabId ?? tabs[0]?.id
         const Host = this.Host
         return <Host
             role="tablist"
             className={componentClass(this.props) || null}
             aria-label={label}
         >
-            {tabs.map((tab, index) => <button
-                key={String(tab.id)}
-                id={tabButtonId(baseId, tab.id)}
-                type="button"
-                role="tab"
-                className="cap-working"
-                aria-busy={tab.busy || (this.props.busy && Object.is(activeTabId, tab.id)) ? 'true' : null}
-                data-cap-busy-visible={visibleBusy && busyTabs.includes(tab) ? '' : null}
-                disabled={Boolean(tab.disabled)}
-                aria-selected={Object.is(activeTabId, tab.id) ? 'true' : 'false'}
-                aria-controls={tabPanelId(baseId, tab.id)}
-                tabIndex={Object.is(activeTabId, tab.id) ? 0 : -1}
-                onClick={(event: MouseEvent) => this.selectTab(tab, event)}
-                onKeyDown={(event: KeyboardEvent) => this.handleKeyDown(event, index, tabs)}
-            >{tab.label ?? String(tab.id)}</button>)}
+            {tabs.flatMap((tab, index) => {
+                const reason = disabledReason(tab.disabled)
+                const id = tabButtonId(baseId, tab.id), reasonId = `${id}-disabled`
+                return [<button
+                    key={String(tab.id)}
+                    id={id}
+                    type="button"
+                    role="tab"
+                    className="cap-working"
+                    aria-busy={tab.busy || (this.props.busy && Object.is(activeTabId, tab.id)) ? 'true' : null}
+                    data-cap-busy-visible={visibleBusy && busyTabs.includes(tab) ? '' : null}
+                    aria-disabled={reason == null ? null : 'true'}
+                    aria-describedby={reason == null ? null : reasonId}
+                    aria-selected={Object.is(activeTabId, tab.id) ? 'true' : 'false'}
+                    aria-controls={tabPanelId(baseId, tab.id)}
+                    tabIndex={Object.is(focusId, tab.id) ? 0 : -1}
+                    onClick={(event: MouseEvent) => this.selectTab(tab, event)}
+                    onKeyDown={(event: KeyboardEvent) => this.handleKeyDown(event, index, tabs)}
+                >{tab.label ?? String(tab.id)}</button>, disabledTooltip(reason, reasonId, 'previous')]
+            })}
         </Host>
     }
 
     handleKeyDown(event: KeyboardEvent, index: number, tabs: readonly TabLineTab[]): void {
-        const enabled = tabs
-            .map((tab, tabIndex) => ({tab, tabIndex}))
-            .filter(({tab}) => !tab.disabled)
-        if (enabled.length === 0) return
-        const current = Math.max(0,
-            enabled.findIndex(({tabIndex}) => tabIndex === index))
-        let next: {tab: TabLineTab; tabIndex: number} | undefined
-        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
-            next = enabled[(current + 1) % enabled.length]
-        } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
-            next = enabled[(current - 1 + enabled.length) % enabled.length]
-        } else if (event.key === 'Home') next = enabled[0]
-        else if (event.key === 'End') next = enabled.at(-1)
+        let next: number
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % tabs.length
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (index - 1 + tabs.length) % tabs.length
+        else if (event.key === 'Home') next = 0
+        else if (event.key === 'End') next = tabs.length - 1
         else return
 
-        if (next == null) return
         event.preventDefault()
-        this.selectTab(next.tab, event)
+        this.selectTab(tabs[next], event)
         if (this.dom instanceof Element) {
-            const tab = this.dom.querySelectorAll<HTMLElement>('[role="tab"]')[next.tabIndex]
-            tab?.focus()
+            this.dom.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus()
         }
     }
 
@@ -165,11 +164,11 @@ export class TabLine extends Component<TabLineProps> {
             white-space: nowrap;
         }
 
-        & > button[role="tab"]:hover:not(:disabled)[aria-selected="false"] {
+        & > button[role="tab"]:hover:not([aria-disabled="true"])[aria-selected="false"] {
             background: var(--button-background-hover);
         }
 
-        & > button[role="tab"]:not(:disabled)[aria-selected="true"] {
+        & > button[role="tab"]:not([aria-disabled="true"])[aria-selected="true"] {
             min-height: var(--control-min-height, 2rem);
             padding-block-start: 3px;
             background: var(--tab-button-background-active);
@@ -178,7 +177,7 @@ export class TabLine extends Component<TabLineProps> {
             z-index: 1;
         }
 
-        & > button[role="tab"]:not(:disabled)[aria-selected="false"]::after {
+        & > button[role="tab"]:not([aria-disabled="true"])[aria-selected="false"]::after {
             content: '';
             position: absolute;
             inset-inline: 0;
@@ -188,7 +187,7 @@ export class TabLine extends Component<TabLineProps> {
             z-index: 1;
         }
 
-        & > button[role="tab"]:disabled {
+        & > button[role="tab"][aria-disabled="true"] {
             color: var(--input-color-disabled);
             background: var(--button-background-disabled);
             border: var(--button-border-disabled);
@@ -216,6 +215,7 @@ function validateTabs(tabs: unknown): asserts tabs is readonly TabLineTab[] {
     for (const tab of tabs) {
         if (tab == null || tab.id == null) throw new TypeError('Each tab requires an id')
         if (ids.has(tab.id)) throw new Error(`Duplicate tab id: ${String(tab.id)}`)
+        disabledReason(tab.disabled)
         ids.add(tab.id)
     }
 }

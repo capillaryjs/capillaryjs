@@ -15,8 +15,11 @@ A palette supplies:
 - `--palette-light` and `--palette-dark` endpoints;
 - `--palette-contrast-light` and `--palette-contrast-dark` foregrounds;
 - `--palette-status-negative`, `--palette-status-positive`, and
-  `--palette-status-neutral` status primitives. The last is deliberately
-  distinct from the `--palette-neutral-*` tonal ramp;
+  `--palette-status-neutral` status primitives. Neutral status is distinct
+  from the `--palette-neutral-*` tonal ramp;
+- `--palette-status-suggested`, the tint anchor for suggested field values.
+  The default is amber. Orange uses purple, and Yellow and Red use blue
+  to distinguish suggestions from their warm primary or secondary colors;
 - `--palette-primary-500`, `--palette-secondary-500`, and
   `--palette-neutral-500` anchors.
 - palette-primary-surface-saturation, a 0–1 multiplier for the three muted
@@ -38,6 +41,7 @@ ramp intentionally changes hue.
     --palette-status-negative: #c62828;
     --palette-status-positive: #2e7d32;
     --palette-status-neutral: #64748b;
+    --palette-status-suggested: #d68a00;
     --palette-primary-500: #2989d8;
     --palette-primary-surface-saturation: 1;
     --palette-secondary-500: #7137a8;

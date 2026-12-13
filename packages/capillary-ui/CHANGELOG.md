@@ -6,6 +6,24 @@ Versioning.
 
 ## Unreleased
 
+### Added
+
+- FormField supports an application-owned `suggested` flag with a palette-derived
+  tint, an overlaid lightbulb badge with a localized review tooltip, and an
+  accessible field description.
+  The badge follows the control edge, or the selected row for a radio group.
+  Required and suggested states can coexist while native validation still applies.
+  The tint defaults to amber, with cool accents in the Orange, Yellow, and Red
+  palettes. RadioGroup and date and time controls accept FormField description
+  and validation associations.
+
+### Changed
+
+- **Breaking:** application-disabled controls and items require a nonempty
+  `{reason: string}` through the `Disabled` type. Disabled controls expose
+  the explanation on keyboard focus and pointer hover. Omit the prop or
+  pass `false` to leave a control available.
+
 ## 1.8.0 - 2026-11-11
 
 ### Added

@@ -5,11 +5,12 @@ import {Button, Panel, RadioGroup, h, live} from '../src/index.js'
 
 const label = new Emitter('Save')
 const disabled = new Emitter(false)
+const disabledReason = disabled.map(value => value ? {reason: 'A save is in progress.'} : false as const)
 const options = new Emitter([['one', 'One']] as const)
 
 const classicTree = (
     <Panel header="Classic JSX">
-        <Button label={label} disabled={live(disabled)} />
+        <Button label={label} disabled={live(disabledReason)} />
         <input type="checkbox" bind:checked={disabled} />
     </Panel>
 )
@@ -20,7 +21,7 @@ const invalidClassicTree = <Button disabled="yes" />
 const invalidClassicLiveProp = <Button disabled={live(label)} />
 const classicRadio = <RadioGroup
     options={options.get()}
-    disabled={live(disabled)}
+    disabled={live(disabledReason)}
     required={live(disabled)}
 />
 // @ts-expect-error Classic JSX rejects live RadioGroup options.

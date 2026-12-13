@@ -33,7 +33,7 @@ export class ViewPanel extends Component<ViewPanelProps> {
                 label="Status focus"
                 valueEmitter={model.statusFocus}
                 options={statusOptions}
-                disabled={live(model.forceDisabled)}
+                disabled={live(model.controlAvailability)}
                 required={live(model.forceRequired)}
                 error={live(model.statusFocusError)}
                 onChange={(status) => model.note(`Status focus → ${status}`)}
@@ -42,7 +42,7 @@ export class ViewPanel extends Component<ViewPanelProps> {
                 label="Planning horizon"
                 valueEmitter={model.planningHorizon}
                 options={horizonOptions}
-                disabled={live(model.forceDisabled)}
+                disabled={live(model.controlAvailability)}
                 required={live(model.forceRequired)}
                 onChange={(days) => model.note(`Planning horizon → ${days} days`)}
             />

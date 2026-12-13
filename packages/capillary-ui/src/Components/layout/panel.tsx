@@ -1,5 +1,8 @@
+import {AnchoredTooltip} from '../dialog/tooltip.js'
+import {disabledHost, disabledReason, disabledTooltip} from '../dialog/disabled.js'
+import type {Disabled} from '../dialog/disabled.js'
 import {Component, css} from '../component.js'
-import type {ComponentProps, CapillaryUiChild, LivePropContract} from '../component.js'
+import type {ComponentDependency, ComponentProps, CapillaryUiChild, LivePropContract} from '../component.js'
 import type {CapillaryUiLayoutParticipantProps} from './layoutTraits.js'
 import type {CapillaryUiOptionalLayoutDirectionProps, CapillaryUiPresentationContextProps} from './layoutTraits.js'
 import {layoutDirectionFromProps} from './layoutTraits.js'
@@ -27,13 +30,14 @@ export type PanelProps = ComponentProps
     orientation?: 'horizontal' | 'vertical'
     /** Make the Panel body its overflow owner. Defaults to true for compatibility. */
     scroll?: boolean
-    disabled?: boolean
+    disabled?: Disabled
 }
 
 export class Panel extends Component<PanelProps> {
     static override liveProps = panelLiveProps
     readonly panelId: string
     readonly headerId: string
+    private readonly inertChildren = new Set<HTMLElement>()
 
     constructor(props: PanelProps = {}) {
         super(props)
@@ -78,12 +82,13 @@ export class Panel extends Component<PanelProps> {
                 headingId={this.headerId}
             >{header}</Header>
 
-        return <Host
+        const reason = disabledReason(disabled), reasonId = `${this.panelId}-disabled`
+        return <Host {...disabledHost(reason, reasonId)}
             id={this.panelId}
             data-cap-context={context}
-            role={header == null ? null : 'region'}
+            role={header == null ? (reason == null ? null : 'group') : 'region'}
             className={layoutParticipantClass(this.props)}
-            aria-disabled={disabled ? 'true' : null}
+            aria-disabled={reason == null ? null : 'true'}
             aria-labelledby={header == null ? null : this.headerId}
         >
             {title}
@@ -93,11 +98,31 @@ export class Panel extends Component<PanelProps> {
                 scroll={scroll}
                 className="panel-content"
             >{content}</Layout>
+            {disabledTooltip(reason, reasonId)}
         </Host>
     }
 
+    override afterUpdate(): void {
+        const panel = this.dom
+        if (!(panel instanceof HTMLElement)) return
+        const disabled = Boolean(this.props.disabled)
+        for (const child of this.inertChildren) {
+            if (disabled && child.parentElement === panel) continue
+            child.removeAttribute('inert')
+            this.inertChildren.delete(child)
+        }
+        if (!disabled) return
+        // Keep authored toolbar and body subtrees mounted. The reason tooltip is last.
+        const tooltip = panel.lastElementChild
+        for (const child of panel.children) {
+            if (child === tooltip || !(child instanceof HTMLElement) || child.hasAttribute('inert')) continue
+            child.setAttribute('inert', '')
+            this.inertChildren.add(child)
+        }
+    }
+
     static override hostName = 'panel'
-    static override dependencies = [Header, Layout, PanelToolbar]
+    static override dependencies: ComponentDependency[] = [AnchoredTooltip, Header, Layout, PanelToolbar]
 
     static css = css`
         & {

@@ -17,8 +17,8 @@ export class AffectedAssetsPanel extends Component<AffectedAssetsPanelProps> {
             header="Affected assets"
         >
             <PanelToolbar><Toolbar label="Affected asset actions">
-                <Button icon="add" ariaLabel="Add affected asset" disabled />
-                <Button icon="remove" ariaLabel="Remove affected asset" disabled />
+                <Button icon="add" ariaLabel="Add affected asset" disabled={{reason: 'This preview does not edit changes.'}} />
+                <Button icon="remove" ariaLabel="Remove affected asset" disabled={{reason: 'This preview does not edit changes.'}} />
             </Toolbar></PanelToolbar>
             <p class="supporting-copy">
                 Asset hierarchy is pending; this list preserves the current source data.
@@ -28,7 +28,7 @@ export class AffectedAssetsPanel extends Component<AffectedAssetsPanelProps> {
             </ul>
             <Button
                 label="Record asset review"
-                disabled={live(model.forceDisabled)}
+                disabled={live(model.controlAvailability)}
                 onClick={() => model.note(`Reviewed affected assets for ${change.id}`)}
             />
         </Panel>

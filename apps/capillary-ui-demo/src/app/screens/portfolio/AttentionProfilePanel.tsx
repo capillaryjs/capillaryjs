@@ -21,7 +21,7 @@ export class AttentionProfilePanel extends Component<AttentionProfilePanelProps>
                     <TriCheckbox
                         label="Completed changes"
                         valueEmitter={model.attentionCompletedFocus}
-                        disabled={live(model.forceDisabled)}
+                        disabled={live(model.controlAvailability)}
                         required={live(model.forceRequired)}
                     />
                     <span>Include, prioritise, or exclude completed changes.</span>
@@ -30,7 +30,7 @@ export class AttentionProfilePanel extends Component<AttentionProfilePanelProps>
                     <TriCheckbox
                         label="External supplier"
                         valueEmitter={model.attentionSupplierFocus}
-                        disabled={live(model.forceDisabled)}
+                        disabled={live(model.controlAvailability)}
                         required={live(model.forceRequired)}
                     />
                     <span>Prioritise changes involving external suppliers.</span>
@@ -39,7 +39,7 @@ export class AttentionProfilePanel extends Component<AttentionProfilePanelProps>
                     <QuadCheckbox
                         label="Safety-related changes"
                         valueEmitter={model.attentionSafetyFocus}
-                        disabled={live(model.forceDisabled)}
+                        disabled={live(model.controlAvailability)}
                         required={live(model.forceRequired)}
                     />
                     <span>Apply explicit safety-impact attention policy.</span>

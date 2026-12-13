@@ -1,7 +1,10 @@
+import {AnchoredTooltip} from '../dialog/tooltip.js'
+import {disabledHost, disabledReason, disabledTooltip} from '../dialog/disabled.js'
+import type {Disabled} from '../dialog/disabled.js'
 import {Emitter, FetchState} from '@capillaryjs/capillary'
 import type {ReadableEmitter} from '@capillaryjs/capillary'
 import {css} from '../component.js'
-import type {CapillaryUiChild, LivePropContract, Ref} from '../component.js'
+import type {ComponentDependency, CapillaryUiChild, LivePropContract, Ref} from '../component.js'
 import {assertEmitter, componentClass, controlId, createValueEmitter, invoke} from '../controlUtils.js'
 import type {ValueControlProps, ValueEmitter} from '../controlUtils.js'
 import {LabeledInputControl} from './LabeledInputControl.js'
@@ -18,7 +21,7 @@ export type ComboBoxValue = string | number
 export interface ComboBoxOption<TValue extends ComboBoxValue = string> {
     value: TValue
     label?: string
-    disabled?: boolean
+    disabled?: Disabled
 }
 const comboBoxLiveProps = ['disabled', 'readOnly', 'required', 'busy', 'error'] as const
 interface ComboBoxCommonProps<TValue extends ComboBoxValue> extends ValueControlProps<TValue | null>,
@@ -33,7 +36,7 @@ interface ComboBoxCommonProps<TValue extends ComboBoxValue> extends ValueControl
     /** Local filtering is synchronous. `none` trusts app-supplied query results. */
     filter?: 'local' | 'none'
     placeholder?: string
-    disabled?: boolean
+    disabled?: Disabled
     readOnly?: boolean
     required?: boolean
     busy?: boolean
@@ -78,7 +81,7 @@ class ChoiceSurface extends Popover<ChoiceSurfaceProps> {
 export class ComboBox<TValue extends ComboBoxValue = string> extends LabeledInputControl<ComboBoxProps<TValue>> {
     static override hostName = 'combobox'
     static override liveProps = comboBoxLiveProps
-    static override dependencies = [Button, ChoiceSurface, ErrorMessage]
+    static override dependencies: ComponentDependency[] = [AnchoredTooltip, Button, ChoiceSurface, ErrorMessage]
     readonly valueEmitter: ValueEmitter<TValue | null>
     readonly searchEmitter: ValueEmitter<string>
     readonly openEmitter = new Emitter(false, {owner: this, purpose: 'combobox popup'})
@@ -126,6 +129,7 @@ export class ComboBox<TValue extends ComboBoxValue = string> extends LabeledInpu
             if (seen.has(option.value)) throw new TypeError('ComboBox option values must be unique')
             if (option.label != null && typeof option.label !== 'string') throw new TypeError('ComboBox option labels must be strings')
             if (!this.label(option).trim()) throw new TypeError('ComboBox options require nonempty labels')
+            disabledReason(option.disabled)
             seen.add(option.value)
         }
         if (this.props.filter != null && this.props.filter !== 'local' && this.props.filter !== 'none') throw new TypeError('Unknown ComboBox filter mode')
@@ -138,7 +142,7 @@ export class ComboBox<TValue extends ComboBoxValue = string> extends LabeledInpu
     }
     private optionId(value: TValue): string { return `${this.inputId}-option-${typeof value}-${encodeURIComponent(String(value))}` }
     private get unavailable(): boolean {
-        return this.props.disabled === true || this.props.readOnly === true
+        return Boolean(this.props.disabled) || this.props.readOnly === true
             || this.props.disableWhileRunning !== false && commandSource(this.props.changeCommand)?.isRunning.get() === true
     }
 
@@ -160,17 +164,29 @@ export class ComboBox<TValue extends ComboBoxValue = string> extends LabeledInpu
         const inputBusy = running || optionsBusy && !toggleBusy
         const visibleInputBusy = this.presentBusy(inputBusy && error == null, 'input', running ? command : this.searchEmitter.get())
         const visibleOptionsBusy = this.presentBusy(optionsBusy && error == null, 'options', this.searchEmitter.get())
+        const reason = disabledReason(this.props.disabled), reasonId = `${this.inputId}-disabled`
+        const toggleDisabled = this.props.disabled || (this.props.readOnly
+            ? {reason: this.capillaryUiMessage('comboBoxReadOnly')}
+            : running && this.props.disableWhileRunning !== false
+                ? {reason: this.capillaryUiMessage('comboBoxUpdating')} : false)
+        const optionReasonId = `${this.inputId}-option-reasons`
+        const optionReasons = visible.flatMap(item => {
+            const explanation = disabledReason(item.disabled)
+            return explanation == null ? [] : [`${this.label(item)} — ${explanation}`]
+        }).join('\n')
+        const description = inputDescription(this.props, error, this.errorId)
         const Host = this.Host, inputRef = this.props.inputRef
-        return <Host className={componentClass(this.props) || null}>
-            {this.props.label == null ? null : <label htmlFor={this.inputId}>{this.props.label}</label>}
+        return <Host {...disabledHost(reason, reasonId, this.props.label == null ? {label: this.props.ariaLabel} : {labelledBy: `${this.inputId}-label`})} className={componentClass(this.props) || null}>
+            {this.props.label == null ? null : <label id={`${this.inputId}-label`} htmlFor={this.inputId}>{this.props.label}</label>}
             <div className="cap-combo-shell">
                 <input id={this.inputId} role="combobox" type="text" autoComplete="off" value={display}
-                    disabled={this.props.disabled ?? false} readOnly={this.props.readOnly === true || running && this.props.disableWhileRunning !== false}
+                    disabled={reason != null} readOnly={this.props.readOnly === true || running && this.props.disableWhileRunning !== false}
                     aria-label={this.props.label == null ? this.props.ariaLabel : null} placeholder={this.props.placeholder}
                     aria-required={this.props.required ? 'true' : null} aria-expanded={String(open)} aria-controls={this.optionsId}
                     aria-autocomplete="list" aria-activedescendant={open && this.activeValue != null ? this.optionId(this.activeValue) : null}
                     aria-busy={inputBusy ? 'true' : null} data-cap-busy-visible={visibleInputBusy ? '' : null}
-                    {...inputDescription(this.props, error, this.errorId)}
+                    {...description}
+                    aria-describedby={[description['aria-describedby'], reason == null && optionReasons ? optionReasonId : null].filter(Boolean).join(' ') || null}
                     ref={(input: HTMLInputElement | null) => {
                         this.input = input
                         const ref = inputRef
@@ -188,16 +204,18 @@ export class ComboBox<TValue extends ComboBoxValue = string> extends LabeledInpu
                         const host = this.dom as HTMLElement | null
                         if (host?.isConnected && !host.contains(host.ownerDocument.activeElement)) this.finishEditing(event)
                     })}/>
+                {disabledTooltip(reason == null && optionReasons ? optionReasons : undefined, optionReasonId, 'previous')}
                 <Button icon="next" ariaLabel={this.capillaryUiMessage('comboBoxOpenLabel')} appearance="subtle" tabIndex={-1}
-                    disabled={this.unavailable} busy={toggleBusy} disableWhileRunning={false}
+                    disabled={toggleDisabled} busy={toggleBusy} disableWhileRunning={false}
                     ariaHasPopup="listbox" ariaExpanded={open} ariaControls={this.optionsId}
                     onClick={() => {
+                        if (this.unavailable) return
                         if (open) this.cancelSearch()
                         else { this.origin = 'toggle'; this.show() }
                         this.input?.focus({preventScroll: true})
                     }}/>
             </div>
-            {this.props.name ? <input type="hidden" name={this.props.name} disabled={this.props.disabled ?? false} value={value == null ? '' : String(value)}/> : null}
+            {this.props.name ? <input type="hidden" name={this.props.name} disabled={reason != null} value={value == null ? '' : String(value)}/> : null}
             <ChoiceSurface id={this.optionsId} label={this.props.optionsLabel ?? (typeof this.props.label === 'string' ? this.props.label : this.props.ariaLabel) ?? this.capillaryUiMessage('comboBoxOptionsLabel')}
                 anchor={this.input} boundary={this.dom as HTMLElement | null} busy={optionsBusy} valueEmitter={this.openEmitter}
                 onClose={() => { if (this.editing) { this.editing = false; this.update() } }}>
@@ -210,6 +228,7 @@ export class ComboBox<TValue extends ComboBoxValue = string> extends LabeledInpu
                 {!visible.length && (!optionsBusy || visibleOptionsBusy) ? <div role="option" aria-disabled="true" className="cap-combo-empty"
                     data-cap-busy-visible={visibleOptionsBusy ? '' : null}>{optionsBusy ? this.capillaryUiMessage('comboBoxLoading') : this.capillaryUiMessage('comboBoxEmpty')}</div> : null}
             </ChoiceSurface>
+            {disabledTooltip(reason, reasonId)}
             {error == null ? null : <ErrorMessage id={this.errorId} error={error}/>}
         </Host>
     }

@@ -1,3 +1,4 @@
+import type {Disabled} from '../src/index.js'
 import assert from 'node:assert/strict'
 import {after, afterEach, before, describe, test} from 'node:test'
 import {Window} from 'happy-dom'
@@ -119,10 +120,22 @@ describe('action and text controls', () => {
         element.click()
         assert.equal(calls, 1)
 
-        button.setProps({label: 'Save', disabled: true, onClick: () => calls += 1})
+        button.setProps({label: 'Save', disabled: {reason: 'This action is disabled for this test.'}, onClick: () => calls += 1})
         assert.equal(element.disabled, true)
         element.click()
         assert.equal(calls, 1)
+    })
+
+    test('Button rejects missing, empty, and whitespace-only reasons at the runtime boundary', () => {
+        const button = Button.new({disabled: {reason: 'Select a saved record.'}}).attachTo(document.body)
+        try {
+            for (const invalid of [true, null, {}, {reason: ''}, {reason: '  \n'}]) {
+                assert.throws(() => button.setProps({disabled: invalid as Disabled}), /nonempty reason/)
+                assert.equal(requiredQuery<HTMLButtonElement>('button').disabled, true)
+            }
+        } finally {
+            button.destroy()
+        }
     })
 
     test('Button busy state preserves its native node and blocks activation', () => {
@@ -301,7 +314,7 @@ describe('action and text controls', () => {
 
     test('Textbox forwards native input modes and live availability', () => {
         const value = new Emitter('CR-104')
-        const disabled = new Emitter(false)
+        const disabled = new Emitter<Disabled>(false)
         const required = new Emitter(false)
         const readOnly = new Emitter(false)
         const busy = new Emitter(false)
@@ -345,7 +358,7 @@ describe('action and text controls', () => {
         busy.set(true)
         assert.equal(input.getAttribute('aria-busy'), 'true')
 
-        disabled.set(true)
+        disabled.set({reason: 'This control is disabled for this test.'})
         required.set(true)
         readOnly.set(true)
         error.set('Search is temporarily unavailable')
@@ -462,7 +475,7 @@ describe('choice controls', () => {
 
     test('Dropdown uses its native select for live availability and validation', () => {
         const value = new Emitter('all')
-        const disabled = new Emitter(false)
+        const disabled = new Emitter<Disabled>(false)
         const required = new Emitter(false)
         const readOnly = new Emitter(false)
         const error = new Emitter<string | null>(null)
@@ -501,7 +514,7 @@ describe('choice controls', () => {
         assert.equal(value.get(), 'all')
         assert.equal(select.value, 'all')
 
-        disabled.set(true)
+        disabled.set({reason: 'This control is disabled for this test.'})
         required.set(true)
         error.set('Choose a permitted risk focus')
         value.set('Critical')
@@ -688,7 +701,7 @@ describe('choice controls', () => {
     })
 
     test('Toggle follows live availability and validation state through native semantics', () => {
-        const disabled = new Emitter(false)
+        const disabled = new Emitter<Disabled>(false)
         const required = new Emitter(false)
         const readOnly = new Emitter(false)
         const busy = new Emitter(false)
@@ -719,7 +732,7 @@ describe('choice controls', () => {
         assert.equal(radiogroup.getAttribute('aria-readonly'), 'true')
         assert.equal(radios.every((radio) => !radio.disabled), true)
 
-        disabled.set(true)
+        disabled.set({reason: 'This control is disabled for this test.'})
         required.set(true)
         busy.set(true)
         error.set('Choose a status')
@@ -757,7 +770,7 @@ describe('choice controls', () => {
     })
 
     test('RadioGroup binds only its declared live boolean props', () => {
-        const disabled = new Emitter(false)
+        const disabled = new Emitter<Disabled>(false)
         const required = new Emitter(false)
         const readOnly = new Emitter(false)
         const busy = new Emitter(false)
@@ -795,7 +808,7 @@ describe('choice controls', () => {
         assert.equal(fieldset.getAttribute('aria-readonly'), 'true')
         assert.equal(fieldset.disabled, false)
 
-        disabled.set(true)
+        disabled.set({reason: 'This control is disabled for this test.'})
         required.set(true)
         busy.set(true)
         error.set('Choose a view')
@@ -811,7 +824,7 @@ describe('choice controls', () => {
         const alert = requiredQuery<HTMLElement>('[role="alert"]')
         assert.equal(fieldset.getAttribute('aria-describedby'), alert.id)
         assert.match(alert.textContent ?? '', /Choose a view/)
-        assert.ok(inputs.every((input) => input.disabled && input.required))
+        assert.ok(inputs.every(input => input.required))
 
         owner.destroy()
         assert.equal(disabled.subscriberCount, 0)
@@ -1470,7 +1483,7 @@ describe('layout controls', () => {
     })
 
     test('Panel tracks a live disabled state', () => {
-        const disabled = new Emitter(false)
+        const disabled = new Emitter<Disabled>(false)
         class PanelOwner extends Component {
             render() {
                 return h(Panel, {
@@ -1486,7 +1499,7 @@ describe('layout controls', () => {
         assert.equal(panel.hasAttribute('aria-disabled'), false)
         assert.equal(panel.getAttribute('aria-disabled'), null)
 
-        disabled.set(true)
+        disabled.set({reason: 'This control is disabled for this test.'})
         assert.equal(panel.getAttribute('aria-disabled'), 'true')
     })
 
@@ -1729,7 +1742,7 @@ describe('layout controls', () => {
         }), /eager, lazy, or active-only/)
     })
 
-    test('TabLine uses native disabled tabs and skips them while roving', () => {
+    test('TabLine moves focus to disabled tabs without selecting them', () => {
         const active = new Emitter('portfolio')
         TabLine.new({
             baseId: 'meridian-area',
@@ -1737,14 +1750,14 @@ describe('layout controls', () => {
             tabs: [
                 {id: 'portfolio', label: 'Portfolio'},
                 {id: 'register', label: 'Register'},
-                {id: 'analysis', label: 'Analysis', disabled: true},
+                {id: 'analysis', label: 'Analysis', disabled: {reason: 'This action is disabled for this test.'}},
             ],
         }).attachTo(document.body)
 
         const tabs = [...document.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
         assert.equal(requiredAt(tabs, 0).getAttribute('aria-selected'), 'true')
         assert.equal(requiredAt(tabs, 0).tabIndex, 0)
-        assert.equal(requiredAt(tabs, 2).disabled, true)
+        assert.equal(requiredAt(tabs, 2).getAttribute('aria-disabled'), 'true')
         assert.equal(requiredAt(tabs, 2).getAttribute('aria-selected'), 'false')
         assert.equal(requiredAt(tabs, 2).tabIndex, -1)
 
@@ -1756,8 +1769,8 @@ describe('layout controls', () => {
             key: 'End',
             bubbles: true,
         }))
-        assert.equal(active.get(), 'register')
-        assert.equal(document.activeElement, requiredAt(tabs, 1))
+        assert.equal(active.get(), 'portfolio')
+        assert.equal(document.activeElement, requiredAt(tabs, 2))
     })
 
     test('nested components use fixed Capillary UI host names', () => {

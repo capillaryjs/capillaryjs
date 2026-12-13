@@ -60,6 +60,12 @@ export interface CapillaryUiMessageOverrides {
     readonly textComparisonComputationLimit?: string
     readonly progressInProgress?: string
     readonly panZoomControlsLabel?: string
+    readonly panZoomReadOnly?: string
+    readonly panZoomNotReady?: string
+    readonly panZoomMinReached?: string
+    readonly panZoomMaxReached?: string
+    readonly comboBoxReadOnly?: string
+    readonly comboBoxUpdating?: string
     readonly panZoomOutLabel?: string
     readonly panZoomInLabel?: string
     readonly panZoomResetLabel?: string
@@ -82,6 +88,8 @@ export interface CapillaryUiMessageOverrides {
     readonly themeOptionMinimalLabel?: string
     readonly themeOptionShinyLabel?: string
     readonly themeOptionWebLabel?: string
+    readonly formFieldSuggested?: string
+    readonly formFieldSuggestionReview?: string
     readonly toolbarLabel?: string
     readonly treeViewEmpty?: string
     readonly treeViewLoadError?: string
@@ -166,6 +174,12 @@ const englishCapillaryUiMessages = Object.freeze({
     textComparisonComputationLimit: 'computation limit exceeded',
     progressInProgress: 'In progress',
     panZoomControlsLabel: 'View controls',
+    panZoomReadOnly: 'This viewport is read-only.',
+    panZoomNotReady: 'The viewport has not finished opening.',
+    panZoomMinReached: 'Minimum zoom reached.',
+    panZoomMaxReached: 'Maximum zoom reached.',
+    comboBoxReadOnly: 'This field is read-only.',
+    comboBoxUpdating: 'Wait for the selection to finish updating.',
     panZoomOutLabel: 'Zoom out',
     panZoomInLabel: 'Zoom in',
     panZoomResetLabel: 'Reset view',
@@ -188,6 +202,8 @@ const englishCapillaryUiMessages = Object.freeze({
     themeOptionMinimalLabel: 'Minimal',
     themeOptionShinyLabel: 'Shiny',
     themeOptionWebLabel: 'Web',
+    formFieldSuggested: 'Suggested',
+    formFieldSuggestionReview: 'Review this suggested value before continuing.',
     toolbarLabel: 'Actions',
     treeViewEmpty: 'No tree items',
     treeViewLoadError: 'Unable to load tree items',

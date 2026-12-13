@@ -1,5 +1,8 @@
+import {AnchoredTooltip} from '../../dialog/tooltip.js'
+import {disabledHost, disabledReason, disabledTooltip} from '../../dialog/disabled.js'
+import type {Disabled} from '../../dialog/disabled.js'
 import {css} from '../../component.js'
-import type {CapillaryUiChild, LivePropContract, Ref} from '../../component.js'
+import type {ComponentDependency, CapillaryUiChild, LivePropContract, Ref} from '../../component.js'
 import {
     componentClass,
     controlId,
@@ -17,6 +20,9 @@ import {
 } from '../../commandSupport.js'
 import type {CommandAction, CommandInteractionOptions} from '../../commandSupport.js'
 
+import {inputDescription} from '../inputDescription.js'
+import type {InputDescriptionProps} from '../inputDescription.js'
+
 const temporalInputLiveProps = ['disabled', 'required', 'readOnly', 'busy', 'error'] as const
 
 /**
@@ -26,13 +32,13 @@ const temporalInputLiveProps = ['disabled', 'required', 'readOnly', 'busy', 'err
  * @experimental This interface is experimental and may change in any release.
  */
 export interface TemporalInputProps<TValue> extends ValueControlProps<TValue | null>,
-    LivePropContract<(typeof temporalInputLiveProps)[number]>, CommandInteractionOptions {
+    LivePropContract<(typeof temporalInputLiveProps)[number]>, CommandInteractionOptions, InputDescriptionProps {
     id?: string | number | null
     label?: CapillaryUiChild
     ariaLabel?: string
     name?: string
     autoComplete?: string
-    disabled?: boolean
+    disabled?: Disabled
     required?: boolean
     readOnly?: boolean
     busy?: boolean
@@ -66,7 +72,7 @@ export abstract class TemporalInput<
     TProps extends TemporalInputProps<TValue> = TemporalInputProps<TValue>,
 > extends LabeledInputControl<TProps> {
     static override liveProps = temporalInputLiveProps
-    static override dependencies = [ErrorMessage]
+    static override dependencies: ComponentDependency[] = [AnchoredTooltip, ErrorMessage]
     readonly inputId: string
     readonly errorId: string
     readonly valueEmitter: ValueEmitter<TValue | null>
@@ -166,12 +172,14 @@ export abstract class TemporalInput<
         const invocationError = this.commandPresentation.error(commandErrors)
         const isBusy = busy || commandRunning
         const displayedError = error ?? invocationError ?? commandError
-        const isDisabled = disabled || (commandRunning && disableWhileRunning)
+        const reason = disabledReason(disabled)
+        const isDisabled = reason != null || (commandRunning && disableWhileRunning)
 
+        const reasonId = `${this.inputId}-disabled`
         const Host = this.Host
         return (
-            <Host className={componentClass(this.props) || null}>
-                {label == null ? null : <label htmlFor={this.inputId}>{label}</label>}
+            <Host {...disabledHost(reason, reasonId, label == null ? {label: ariaLabel} : {labelledBy: `${this.inputId}-label`})} className={componentClass(this.props) || null}>
+                {label == null ? null : <label id={`${this.inputId}-label`} htmlFor={this.inputId}>{label}</label>}
                 <input
                     id={this.inputId}
                     name={name}
@@ -188,12 +196,12 @@ export abstract class TemporalInput<
                     aria-label={label == null ? ariaLabel : null}
                     aria-busy={isBusy ? 'true' : null}
                 data-cap-busy-visible={this.presentBusy(isBusy && displayedError == null) ? '' : null}
-                    aria-invalid={displayedError == null ? null : 'true'}
-                    aria-describedby={displayedError == null ? null : this.errorId}
+                    {...inputDescription(this.props, displayedError, this.errorId)}
                     onInput={(event: Event) => this.handleEvent(event)}
                     onChange={(event: Event) => this.handleEvent(event)}
                 />
                 {displayedError == null ? null : <ErrorMessage id={this.errorId} error={displayedError} />}
+                {disabledTooltip(reason, reasonId)}
             </Host>
         )
     }

@@ -76,7 +76,8 @@ export class BlockGraph<TItem = unknown> extends Component<BlockGraphProps<TItem
                 </cap-summary>
                 <Button
                     label="Clear selection"
-                    disabled={isLoading || selectedPath == null}
+                    disabled={isLoading ? {reason: 'Wait for the chart to finish loading.'}
+                        : selectedPath == null ? {reason: 'Select a block to drill down.'} : false}
                     onClick={() => model.clear()}
                 />
             </header>

@@ -7,9 +7,10 @@ const tree = <Panel header="Classic"><Button label="Save" /></Panel>
 const sidebar = <Sidebar header="Requests">Request one</Sidebar>
 const radioOptions = new Emitter([['one', 'One']] as const)
 const radioDisabled = new Emitter(false)
+const radioAvailability = radioDisabled.map(value => value ? {reason: 'Selection is locked.'} : false as const)
 const radio = <RadioGroup
     options={radioOptions.get()}
-    disabled={live(radioDisabled)}
+    disabled={live(radioAvailability)}
     required={live(radioDisabled)}
 />
 

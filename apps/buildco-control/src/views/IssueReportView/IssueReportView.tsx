@@ -119,12 +119,12 @@ export class IssueReportView extends Component {
                             command={this.feedback.refresh}/>
                         <Button
                             label="Edit"
-                            disabled={!detail || busy}
+                            disabled={!detail || busy ? {reason: 'Select an issue and wait for any current issue update to finish.'} : false}
                             onClick={() => this.openDialog("edit")}
                         />
                         <Button
                             label="Resolve"
-                            disabled={!detail || busy}
+                            disabled={!detail || busy ? {reason: 'Select an issue and wait for any current issue update to finish.'} : false}
                             onClick={() => this.openDialog("resolve")}
                         />
                         <RouteLink to={routeTarget(routes["issue-analysis"])}>Back to analysis</RouteLink>
@@ -166,28 +166,28 @@ export class IssueReportView extends Component {
                     {mode === "resolve"
                         ? <p>Mark “{detail.title}” as resolved on {b.value?.metadata.anchorDate}?</p>
                         : <>
-                            <Textbox label="Title" valueEmitter={this.draft.title} disabled={busy} required/>
-                            <TextArea label="Description" valueEmitter={this.draft.description} rows={4} disabled={busy}/>
+                            <Textbox label="Title" valueEmitter={this.draft.title} disabled={busy ? {reason: 'Wait for the current operation to finish.'} : false} required/>
+                            <TextArea label="Description" valueEmitter={this.draft.description} rows={4} disabled={busy ? {reason: 'Wait for the current operation to finish.'} : false}/>
                             <Dropdown
                                 label="Severity"
                                 options={severities}
                                 valueEmitter={this.draft.severity}
-                                disabled={busy}
+                                disabled={busy ? {reason: 'Wait for the current operation to finish.'} : false}
                             />
                             <Dropdown
                                 label="Assignee"
                                 options={[{value: "", label: "Unassigned"}, ...(b.value?.choices.people ?? [])]}
                                 valueEmitter={this.draft.person}
-                                disabled={busy}
+                                disabled={busy ? {reason: 'Wait for the current operation to finish.'} : false}
                             />
-                            <DateTimePicker label="Due date and time" valueEmitter={this.draft.due} disabled={busy}/>
+                            <DateTimePicker label="Due date and time" valueEmitter={this.draft.due} disabled={busy ? {reason: 'Wait for the current operation to finish.'} : false}/>
                         </>}
                     <DialogActions>
-                        <Button label="Cancel" disabled={busy} onClick={() => this.dialogOpen.set(false)}/>
+                        <Button label="Cancel" disabled={busy ? {reason: 'Wait for the current operation to finish.'} : false} onClick={() => this.dialogOpen.set(false)}/>
                         <Button
                             label={mode === "resolve" ? "Resolve issue" : "Save"}
                             busy={busy}
-                            disabled={busy}
+                            disabled={busy ? {reason: 'Wait for the current operation to finish.'} : false}
                             onClick={() => void this.save()}
                         />
                     </DialogActions>

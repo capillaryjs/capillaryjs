@@ -1,3 +1,4 @@
+import type {Disabled} from '../src/index.js'
 import assert from 'node:assert/strict'
 import {after, afterEach, before, describe, test} from 'node:test'
 import {Window} from 'happy-dom'
@@ -280,7 +281,7 @@ describe('DatePicker', () => {
     })
 
     test('live disabled, required, readOnly, busy, and error update without parent rerender', () => {
-        const disabled = new Emitter(false)
+        const disabled = new Emitter<Disabled>(false)
         const required = new Emitter(false)
         const readOnly = new Emitter(false)
         const busy = new Emitter(false)
@@ -311,7 +312,7 @@ describe('DatePicker', () => {
         assert.equal(input.readOnly, false)
         assert.equal(input.getAttribute('aria-invalid'), null)
 
-        disabled.set(true)
+        disabled.set({reason: 'This control is disabled for this test.'})
         required.set(true)
         readOnly.set(true)
         busy.set(true)

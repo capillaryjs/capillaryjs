@@ -1,3 +1,4 @@
+import type {Disabled} from '../dialog/disabled.js'
 import type {CapillaryUiChild, LivePropContract} from '../component.js'
 import {css} from '../component.js'
 import {AsyncCommand, bindCommand} from '@capillaryjs/capillary'
@@ -25,7 +26,7 @@ export interface StylesheetPickerProps extends ValueControlProps<string>,
     id?: string | number | null
     label?: CapillaryUiChild
     ariaLabel?: string
-    disabled?: boolean
+    disabled?: Disabled
     readOnly?: boolean
     busy?: boolean
     error?: unknown

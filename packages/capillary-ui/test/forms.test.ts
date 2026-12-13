@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {after, afterEach, before, test} from 'node:test'
 import {Window} from 'happy-dom'
 import {AsyncCommand, Emitter, FetchState} from '@capillaryjs/capillary'
-import {Button, Component, Form, FormField, FormLayout, TextArea, Textbox, h} from '../src/index.js'
+import {Button, Component, Form, FormField, FormLayout, TextArea, Textbox, createCapillaryUiRuntime, h, live} from '../src/index.js'
 
 let window: Window
 before(() => {
@@ -86,7 +86,7 @@ test('form repeat policy and disabled replacement do not disable unrelated Cance
     const form = new Form(props).attachTo(document.body)
     buttons()[0]!.click(); await flush(); buttons()[0]!.click(); await flush()
     assert.equal(count, 2); assert.equal(buttons()[0]!.disabled, false)
-    form.setProps({...props, disabled: true})
+    form.setProps({...props, disabled: {reason: 'This action is disabled for this test.'}})
     assert.equal(buttons()[0]!.disabled, true); assert.equal(buttons()[1]!.disabled, false)
     form.destroy(); assert.equal(command.subscriberCount, 0)
     assert.equal(command.isRunning.get(), true, 'closing a form does not cancel app-owned work')
@@ -130,6 +130,64 @@ test('field associations merge help, field validation and control-owned errors',
     assert.equal(document.querySelector('label')!.htmlFor, input.id)
     field.destroy()
     assert.throws(() => new FormField({...props, controlId: ''}).attachTo(document.body), /controlId/)
+})
+
+test('a live field suggestion adds a localized description and leaves the value under application control', () => {
+    const suggested = new Emitter(false)
+    const value = new Emitter('')
+    const runtime = createCapillaryUiRuntime({localization: {locale: 'da', messages: {
+        formFieldSuggested: 'Foreslået',
+        formFieldSuggestionReview: 'Gennemgå den foreslåede værdi, før du fortsætter.',
+    }}})
+    class SuggestedField extends Component {
+        render() {
+            return h(FormField, {
+                controlId: 'recipient',
+                label: null,
+                help: 'Used for delivery',
+                error: 'Name must be unique',
+                required: true,
+                suggested: live(suggested),
+                control: associations => h(Textbox, {...associations, label: 'Recipient', valueEmitter: value, error: 'Remote failure'}),
+            })
+        }
+    }
+    const field = runtime.mount(runtime.create(SuggestedField), document.body)
+    const input = document.querySelector('input')!
+    try {
+        assert.equal(input.labels?.length, 1)
+        assert.match(input.labels?.[0]?.textContent ?? '', /Recipient/)
+        assert.equal(document.querySelector('cap-formfield > label'), null)
+        suggested.set(true)
+        assert.equal(input.required, true)
+        assert.equal(input.value, '')
+        assert.equal(document.querySelector('#recipient-suggested')?.textContent, 'Foreslået')
+        assert.equal(document.querySelector('#recipient-suggested')?.hasAttribute('hidden'), true)
+        const badge = document.querySelector<HTMLElement>('.cap-field-suggestion-icon')!
+        assert.equal(badge.tabIndex, 0)
+        assert.equal(badge.getAttribute('aria-label'), 'Foreslået')
+        assert.equal(document.getElementById(badge.getAttribute('aria-describedby')!)?.textContent,
+            'Gennemgå den foreslåede værdi, før du fortsætter.')
+        assert.equal(document.querySelector('.cap-field-suggestion-icon > cap-icon')?.getAttribute('aria-hidden'), 'true')
+        assert.equal(input.getAttribute('aria-describedby'), 'recipient-suggested recipient-help recipient-field-error recipient-error')
+        assert.equal(input.getAttribute('aria-invalid'), 'true')
+        input.value = 'Ada King'
+        input.dispatchEvent(new Event('input', {bubbles: true}))
+        assert.equal(value.get(), 'Ada King')
+        assert.equal(document.querySelector('cap-formfield')?.hasAttribute('data-cap-suggested'), true)
+        suggested.set(false)
+        assert.equal(document.querySelector('#recipient-suggested'), null)
+        assert.equal(document.querySelector('.cap-field-suggestion-icon'), null)
+        assert.equal(document.querySelector('[role="tooltip"]'), null)
+        assert.equal(input.getAttribute('aria-describedby'), 'recipient-help recipient-field-error recipient-error')
+        assert.equal(input.value, 'Ada King')
+        assert.equal(document.querySelector('input') === input, true)
+    } finally {
+        field.destroy()
+        runtime.services.dispose()
+        suggested.dispose()
+        value.dispose()
+    }
 })
 
 test('multiline input preserves native selection, strings and committed command semantics', async () => {

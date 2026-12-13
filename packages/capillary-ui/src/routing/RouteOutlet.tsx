@@ -1,3 +1,5 @@
+import {disabledReason} from '../Components/dialog/disabled.js'
+import type {Disabled} from '../Components/dialog/disabled.js'
 import {Component, css} from '../Components/component.js'
 import type {CapillaryUiChild, Key} from '../Components/component.js'
 import {componentClass, controlId, createValueEmitter} from '../Components/controlUtils.js'
@@ -16,7 +18,7 @@ import type {LiteralRouteDescriptor} from './route.js'
 export interface RouteOutletDefinition {
     id: Key
     route: LiteralRouteDescriptor
-    disabled?: boolean
+    disabled?: Disabled
     content?: CapillaryUiChild
     component?: CapillaryUiChild
 }
@@ -142,12 +144,13 @@ function normalizeViews(views: unknown): NormalizedRouteView[] {
         }
         if (ids.has(view.id)) throw new Error(`Duplicate route view id: ${String(view.id)}`)
         if (routes.has(view.route)) throw new Error(`Duplicate outlet route: ${view.route.id}`)
+        disabledReason(view.disabled)
         ids.add(view.id)
         routes.add(view.route)
         return {
             id: view.id,
             route: view.route,
-            disabled: Boolean(view.disabled),
+            disabled: view.disabled ?? false,
             content: view.content ?? view.component ?? [],
         }
     })

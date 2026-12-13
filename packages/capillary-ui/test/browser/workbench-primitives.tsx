@@ -1,6 +1,6 @@
 import {AsyncCommand, Emitter, LiveQuery} from '@capillaryjs/capillary'
-import {Button, CapillaryUiApp, ComboBox, Drawer, Form, FormField, FormLayout, Layout, MenuButton, Popover, SplitPrimary, SplitSecondary, SplitView, TextArea, Textbox, Tooltip, live} from '../../src/index.js'
-import type {CollapsedSplitPane, ComboBoxOption} from '../../src/index.js'
+import {Button, CapillaryUiApp, ComboBox, Drawer, Dropdown, Form, FormField, FormLayout, Layout, MenuButton, Popover, SplitPrimary, SplitSecondary, SplitView, TextArea, Textbox, Tooltip, live} from '../../src/index.js'
+import type {CollapsedSplitPane, ComboBoxOption, Disabled} from '../../src/index.js'
 import {DragFixture} from './dragFixture.js'
 import {ViewportFixture} from './viewportFixture.js'
 import '../../themes/base.css'
@@ -8,6 +8,9 @@ import '../../colors/iceblue/colors.css'
 import '../../themes/minimal/theme.css'
 
 class WorkbenchPrimitivesFixture extends CapillaryUiApp {
+    private readonly blocked = new Emitter<Disabled>({reason: 'Select a record before saving.'})
+    private readonly blockedAttempts = new Emitter(0)
+    private readonly blockedSubmit = new AsyncCommand<void, void>({execute: () => {this.blockedAttempts.set(this.blockedAttempts.get() + 1)}})
     private readonly layoutScroll = new Emitter(true)
     private readonly contextualOpen = new Emitter(false)
     private readonly contextualTrigger: {current: HTMLButtonElement | null} = {current: null}
@@ -87,7 +90,7 @@ class WorkbenchPrimitivesFixture extends CapillaryUiApp {
             <div style={{overflow: 'hidden', inlineSize: '4rem', blockSize: '3rem', marginInlineStart: 'auto'}}>
                 <MenuButton icon="add" appearance="subtle" ariaLabel="Create definition" items={[
                     {id: 'class', label: 'Class', icon: 'add', onSelect: () => this.destination?.focus()},
-                    {id: 'type', label: 'Type', disabled: true, onSelect: () => {}},
+                    {id: 'type', label: 'Type', disabled: {reason: 'This option is reserved.'}, onSelect: () => {}},
                     {id: 'separator', kind: 'separator'},
                     {id: 'other', kind: 'group', label: 'Other actions', items: [
                         {id: 'enum', label: 'Enumeration', onSelect: () => this.destination?.focus()},
@@ -124,7 +127,7 @@ class WorkbenchPrimitivesFixture extends CapillaryUiApp {
                 <h2>Searchable choices</h2>
                 <form aria-label="Choice serialization" onSubmit={(event: Event) => event.preventDefault()}>
                     <ComboBox label="Local choice" id="local-choice" name="choice" valueEmitter={this.localChoice}
-                        options={[{value: 'a', label: 'Alpha'}, {value: 'disabled', label: 'Unavailable', disabled: true}, {value: 'b', label: 'Beta'}]} required/>
+                        options={[{value: 'a', label: 'Alpha'}, {value: 'disabled', label: 'Unavailable', disabled: {reason: 'This option is reserved.'}}, {value: 'b', label: 'Beta'}]} required/>
                 </form>
                 <ComboBox<string> label="Custom type" valueEmitter={this.customChoice} options={[]} allowCustomValue/>
                 <ComboBox label="Required choice" valueEmitter={this.requiredChoice} options={[{value: 'a', label: 'Alpha'}, {value: 'b', label: 'Beta'}]} changeCommand={this.choose}/>
@@ -135,6 +138,21 @@ class WorkbenchPrimitivesFixture extends CapillaryUiApp {
                 <output aria-label="Option requests">{this.optionRequests}</output>
                 <Button onClick={() => this.finishChoice?.()}>Finish choice action</Button>
                 <Button onClick={() => this.failChoice?.(new Error('Choice details failed'))}>Fail choice action</Button>
+            </section>
+            <section aria-label="Disabled control explanations" onKeyDown={(event: KeyboardEvent) => {
+                if (event.key === 'F2') this.blocked.set({reason: 'Wait for the record to finish loading.'})
+            }}>
+                <Button>Before disabled controls</Button>
+                <Form label="Locked submission" submitCommand={this.blockedSubmit} disabled={live(this.blocked)}>
+                    <Textbox id="fixture-blocked-title" label="Protected title" disabled={live(this.blocked)}/>
+                    <Button type="submit">Save protected record</Button>
+                </Form>
+                <Dropdown label="Availability" options={[
+                    {value: 'ready', label: 'Ready'},
+                    {value: 'archived', label: 'Archived', disabled: {reason: 'Archived records cannot be selected.'}},
+                ]}/>
+                <Button onClick={() => this.blocked.set(false)}>Enable controls</Button>
+                <output aria-label="Protected submissions">{this.blockedAttempts}</output>
             </section>
             <section aria-label="Supplemental tooltips">
                 <h2>Supplemental tooltips</h2>
@@ -172,8 +190,9 @@ class WorkbenchPrimitivesFixture extends CapillaryUiApp {
             <div style={{blockSize: '70rem'}}/>
         </>
     }
-    static override dependencies = [Button, MenuButton, Popover, Form, FormLayout, FormField, Layout, TextArea, Textbox, ComboBox, Tooltip, Drawer, SplitView, SplitPrimary, SplitSecondary, DragFixture, ViewportFixture]
+    static override dependencies = [Button, MenuButton, Popover, Form, FormLayout, FormField, Layout, TextArea, Textbox, ComboBox, Dropdown, Tooltip, Drawer, SplitView, SplitPrimary, SplitSecondary, DragFixture, ViewportFixture]
     override onDestroy(): void {
+        this.blockedSubmit.dispose(); this.blocked.dispose(); this.blockedAttempts.dispose()
         this.contextualApply.dispose(); this.contextualOpen.dispose(); this.layoutScroll.dispose()
         this.collapsedPane.dispose(); this.reviewOpen.dispose(); this.retainedOpen.dispose()
         this.save.dispose(); this.formCommand.dispose(); this.submitted.dispose(); this.formError.dispose(); this.formInvocations.dispose()

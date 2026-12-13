@@ -6,6 +6,12 @@ and Semantic Versioning.
 
 ## Unreleased
 
+### Changed
+
+- Explain when BlockGraph's Clear selection button is unavailable.
+- Use Capillary UI's disabled-reason contract in CollapsibleOptionGroup.
+  Supply a reason when disabling it. The collapse toggle follows the disabled state.
+
 ## 1.4.0 - 2026-10-23
 
 ### Added

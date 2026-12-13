@@ -9,6 +9,187 @@ test.beforeEach(async ({page}) => {
     await page.locator('#gallery-line-inputs').waitFor()
 })
 
+test('Suggested tints existing line inputs in place and preserves their values', async ({page}) => {
+    const examples = page.locator('#gallery-line-inputs')
+    const checkboxes = page.locator('#gallery-checkboxes')
+    const flags = page.locator('.gallery-flag-group')
+    const flag = flags.getByRole('checkbox', {name: /^Suggested/})
+    const filled = checkboxes.getByRole('textbox', {name: 'Filled', exact: true})
+    const dropdown = checkboxes.getByRole('combobox', {name: 'Display mode', exact: true})
+    const radios = page.locator('#gallery-basic-inputs').getByRole('group', {name: 'Size', exact: true})
+    const radioField = examples.locator('cap-formfield').filter({
+        has: page.getByRole('group', {name: 'Size', exact: true}),
+    })
+    const checkboxField = checkboxes.locator('cap-formfield').first()
+    const textboxField = checkboxes.locator('cap-formfield').filter({
+        has: page.getByRole('textbox', {name: 'Filled', exact: true}),
+    })
+    const dropdownField = checkboxes.locator('cap-formfield').filter({
+        has: page.getByRole('combobox', {name: 'Display mode', exact: true}),
+    })
+    const readBackground = (element: Element) => getComputedStyle(element).backgroundColor
+    const readTint = () => filled.evaluate(input => getComputedStyle(input).backgroundColor)
+    const readSuggestionAnchor = () => page.evaluate(() =>
+        getComputedStyle(document.documentElement).getPropertyValue('--palette-status-suggested').trim())
+    const readDropdownTint = () => dropdown.evaluate(input => getComputedStyle(input.parentElement!, '::after').backgroundColor)
+    const readControlBoxes = () => examples.locator('.cap-field-control').evaluateAll(elements => elements.map(element => {
+        const {x, y, width, height} = element.getBoundingClientRect()
+        return {x, y, width, height}
+    }))
+    const boxes = await readControlBoxes()
+    const ordinary = await readTint()
+    const ordinaryDropdown = await readDropdownTint()
+    const original = await filled.elementHandle()
+
+    await expect(examples.locator('#gallery-form-fields')).toHaveCount(0)
+    await expect(filled).toHaveValue('Ada Lovelace')
+    await flags.getByText('Suggested', {exact: true}).click()
+    await expect(flag).toBeChecked()
+    await expect(checkboxField.locator('.cap-field-suggestion-icon')).toBeInViewport()
+    await expect(examples.locator('cap-formfield[data-cap-suggested] .cap-field-suggestion-icon')).toHaveCount(31)
+    await expect(checkboxField.locator('[id$="-suggested"]')).toBeHidden()
+    expect(await readControlBoxes()).toEqual(boxes)
+    await expect(checkboxes.getByRole('checkbox', {name: /^Unchecked:/}))
+        .toHaveAccessibleDescription('Suggested')
+    await expect(filled).toHaveAccessibleDescription('Suggested')
+    await expect(dropdown).toHaveAccessibleDescription('Suggested')
+    await expect(radios).toHaveAccessibleDescription('Suggested')
+    await expect(page.locator('#gallery-date-time cap-datepicker input').first())
+        .toHaveAccessibleDescription('Suggested')
+    await expect.poll(readTint).not.toBe(ordinary)
+    await expect.poll(readDropdownTint).not.toBe(ordinaryDropdown)
+    expect(await textboxField.locator('.cap-field-control').evaluate(readBackground)).toBe('rgba(0, 0, 0, 0)')
+    expect(await dropdownField.locator('.cap-field-control').evaluate(readBackground)).toBe('rgba(0, 0, 0, 0)')
+    expect(await checkboxField.locator('.cap-field-control').evaluate(readBackground)).not.toBe('rgba(0, 0, 0, 0)')
+    expect(await radioField.locator('.cap-field-control').evaluate(readBackground)).not.toBe('rgba(0, 0, 0, 0)')
+    await expect.poll(readSuggestionAnchor).toBe('#d68a00')
+    const initialTint = await readTint()
+
+    await filled.fill('Ada King')
+    await radios.getByText('Medium', {exact: true}).click()
+    await expect(filled).toHaveAccessibleDescription('Suggested')
+    const colors = page.getByRole('combobox', {name: 'Colors', exact: true})
+    for (const [palette, anchor] of [['orange', '#7137a8'], ['yellow', '#1769aa'], ['red', '#1769aa']]) {
+        await colors.selectOption(palette)
+        await page.waitForFunction(value => {
+            const link = document.querySelector<HTMLLinkElement>('link[data-cap-stylesheet="colors"]')
+            return link?.dataset.capSelection === value && link.sheet?.href === link.href
+        }, palette)
+        await expect.poll(readSuggestionAnchor).toBe(anchor)
+    }
+    await expect.poll(readTint).not.toBe(initialTint)
+    await page.getByRole('combobox', {name: 'Theme', exact: true}).selectOption('minimal')
+    await expect(filled).toHaveAccessibleDescription('Suggested')
+
+    await flag.press('Space')
+    await expect(flag).not.toBeChecked()
+    await expect(examples.locator('cap-formfield[data-cap-suggested]')).toHaveCount(0)
+    await expect(filled).toHaveAccessibleDescription('')
+    await expect(filled).toHaveValue('Ada King')
+    await expect(radios.getByRole('radio', {name: 'Medium', exact: true})).toBeChecked()
+    await expect(radios).toHaveAccessibleDescription('')
+    expect(await filled.evaluate((current, initial) => current === initial, original)).toBe(true)
+})
+
+test('Suggested is visible on the existing Website layout examples', async ({page}) => {
+    await page.setViewportSize({width: 1000, height: 700})
+    await page.getByRole('radio', {name: 'Website', exact: true}).click()
+    const flag = page.locator('.gallery-flag-group').getByRole('checkbox', {name: /^Suggested/})
+    await flag.press('Space')
+    await expect(flag).toBeChecked()
+    await expect(page.locator('#gallery-checkboxes .cap-field-suggestion-icon').first())
+        .toBeInViewport()
+})
+
+test('Suggested badge matches the error badge and explains the suggestion on hover and focus', async ({page}) => {
+    const flags = page.locator('.gallery-flag-group')
+    const suggested = flags.getByRole('checkbox', {name: /^Suggested/})
+    await suggested.press('Space')
+    await flags.getByRole('checkbox', {name: /^Validation error/}).press('Space')
+    const field = page.locator('#gallery-checkboxes cap-formfield').filter({
+        has: page.getByRole('textbox', {name: 'Filled', exact: true}),
+    })
+    const badge = field.getByRole('img', {name: 'Suggested', exact: true})
+    const tooltip = field.getByRole('tooltip')
+    const review = 'Review this suggested value before continuing.'
+    const badgeBounds = (await badge.boundingBox())!
+    const errorBounds = (await field.locator('cap-erroricon').boundingBox())!
+    expect(badgeBounds.width).toBe(errorBounds.width)
+    expect(badgeBounds.height).toBe(errorBounds.height)
+    expect(badgeBounds.x + badgeBounds.width).toBeLessThanOrEqual(errorBounds.x)
+
+    await expect(badge).toHaveAccessibleDescription(review)
+    await expect(tooltip).toBeHidden()
+    await badge.hover()
+    await expect(tooltip).toHaveText(review)
+    await expect(tooltip).toBeVisible()
+    await page.mouse.move(0, 0)
+    await expect(tooltip).toBeHidden()
+
+    await field.locator('cap-error').press('Tab')
+    await expect(badge).toBeFocused()
+    await expect(tooltip).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(tooltip).toBeHidden()
+    await expect(badge).toBeFocused()
+    await suggested.press('Space')
+    await expect(badge).toHaveCount(0)
+})
+
+test('Suggested badges follow control corners and line up beside checkable labels', async ({page}) => {
+    await page.locator('.gallery-flag-group').getByText('Suggested', {exact: true}).click()
+    const formFields = page.locator('#gallery-line-inputs')
+    for (const selector of [
+        '#gallery-checkboxes cap-textbox > input',
+        '#gallery-checkboxes cap-selectshell',
+        '#gallery-date-time input',
+        '#gallery-basic-inputs cap-toggle > cap-options',
+        '#gallery-basic-inputs cap-button > button',
+        '#gallery-basic-inputs cap-progressbar > cap-content',
+    ]) {
+        const {control, badge} = await formFields.locator(selector).first().evaluate(element => {
+            const badge = element.closest('cap-formfield')!.querySelector('.cap-field-suggestion-icon')!
+            return {control: element.getBoundingClientRect().toJSON(), badge: badge.getBoundingClientRect().toJSON()}
+        })
+        expect(badge.x + badge.width / 2, selector).toBeCloseTo(control.right, 0)
+        expect(badge.y, selector).toBeLessThan(control.top)
+        expect(badge.bottom, selector).toBeLessThan(control.top + control.height / 2)
+    }
+
+    for (const [name, selector] of [
+        ['Checkbox', 'cap-checkbox'], ['TriCheckbox', 'cap-tricheckbox'], ['QuadCheckbox', 'cap-quadcheckbox'],
+    ]) {
+        const rows = formFields.getByRole('group', {name, exact: true}).locator(selector)
+        const geometry = await rows.evaluateAll(elements => elements.map(element => {
+            const label = element.querySelector('label')!.getBoundingClientRect()
+            const badge = element.closest('cap-formfield')!
+                .querySelector('.cap-field-suggestion-icon')!.getBoundingClientRect()
+            return {left: badge.left, badgeCenter: badge.y + badge.height / 2, labelRight: label.right,
+                labelCenter: label.y + label.height / 2}
+        }))
+        for (const row of geometry) {
+            expect(row.left).toBeCloseTo(geometry[0]!.left, 0)
+            expect(row.left).toBeGreaterThan(row.labelRight)
+            expect(row.badgeCenter).toBeCloseTo(row.labelCenter, 0)
+        }
+    }
+
+    const radios = formFields.getByRole('group', {name: 'RadioGroup', exact: true})
+    const radioBadge = radios.getByRole('img', {name: 'Suggested', exact: true})
+    await expect(radioBadge).toHaveCount(1)
+    for (const option of ['Small', 'Large']) {
+        await radios.getByText(option, {exact: true}).click()
+        const label = (await radios.locator('label:has(input:checked)').boundingBox())!
+        const badge = (await radioBadge.boundingBox())!
+        expect(badge.x).toBeGreaterThan(label.x + label.width)
+        expect(badge.y + badge.height / 2).toBeCloseTo(label.y + label.height / 2, 0)
+    }
+    for (const name of ['Toggle', 'Button', 'Progress']) {
+        await expect(formFields.getByRole('group', {name, exact: true})
+            .getByRole('img', {name: 'Suggested', exact: true})).toHaveCount(1)
+    }
+})
+
 test('loading emitter modes animate determinate and indeterminate progress examples', async ({page}) => {
     const partial = page.locator('#gallery-basic-inputs cap-progressbar progress').nth(1)
     const partialSurface = page.locator('#gallery-basic-inputs cap-progressbar').nth(1).locator('cap-content')
@@ -172,7 +353,7 @@ for (const variant of ['App shell', 'Website']) {
         for (const edge of spacing.edges) expect(edge).toBeCloseTo(spacing.inset, 1)
     })
 
-    test(`${variant}: one island, one toolbar, three navigable rows and centered sidebar`, async ({page}) => {
+    test(`${variant}: one island, one toolbar, navigable rows and centered sidebar`, async ({page}) => {
         await page.getByRole('radio', {name: variant, exact: true}).click()
         await expect(page.locator('.gallery-main cap-panel')).toHaveCount(1)
         await expect(page.locator('.gallery-main cap-toolbar')).toHaveCount(1)
@@ -339,6 +520,34 @@ test('empty required controls show required-value chrome', async ({page}) => {
     expect(requiredChrome.textbox).toEqual({missing: true, outline: 'dashed', indicator: '"✲"'})
     expect(requiredChrome.dropdown).toEqual({missing: true, outline: 'dashed', indicator: '"✲"'})
     expect(requiredChrome.checkbox).toEqual({missing: true, outline: 'dashed', indicator: '"✲"'})
+})
+
+test('an empty required field still blocks submission with Suggested on', async ({page}) => {
+    const flags = page.locator('.gallery-flag-group')
+    await flags.getByText('Suggested', {exact: true}).click()
+    await flags.getByText('Required', {exact: true}).click()
+    const textbox = page.locator('#gallery-basic-inputs').getByRole('textbox', {name: 'Empty', exact: true})
+    await expect(textbox).toHaveValue('')
+    await expect(textbox).toHaveAccessibleDescription('Suggested')
+    const result = await textbox.evaluate((input: HTMLInputElement) => {
+        const form = document.createElement('form')
+        form.id = 'gallery-required-suggestion-test'
+        document.body.append(form)
+        input.setAttribute('form', form.id)
+        try {
+            let submissions = 0
+            let invalid = 0
+            form.addEventListener('submit', event => {event.preventDefault(); submissions++})
+            input.addEventListener('invalid', () => {invalid++}, {once: true})
+            const valueMissing = input.validity.valueMissing
+            form.requestSubmit()
+            return {valueMissing, invalid, submissions}
+        } finally {
+            input.removeAttribute('form')
+            form.remove()
+        }
+    })
+    expect(result).toEqual({valueMissing: true, invalid: 1, submissions: 0})
 })
 
 test('section rules and natural columns retain usable control floors', async ({page}) => {

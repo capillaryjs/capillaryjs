@@ -4,6 +4,57 @@ import {AxeBuilder} from '@axe-core/playwright'
 
 test.beforeEach(async ({page}) => { await page.goto('/workbench-primitives.html') })
 
+test('disabled reasons are reachable by keyboard and update without enabling the action', async ({page}) => {
+    const section = page.getByRole('region', {name: 'Disabled control explanations'})
+    const field = section.getByRole('textbox', {name: 'Protected title'})
+    const fieldHelp = section.getByRole('group', {name: 'Protected title'})
+    const submit = section.getByRole('button', {name: 'Save protected record'})
+    const submitHelp = section.getByRole('group', {name: 'Save protected record'})
+    const output = section.getByLabel('Protected submissions')
+
+    await expect(field).toBeDisabled()
+    await expect(submit).toBeDisabled()
+    const initialReason = section.getByRole('tooltip').filter({hasText: 'Select a record before saving.'})
+    await submit.scrollIntoViewIfNeeded()
+    const bounds = (await submit.boundingBox())!
+    await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
+    await expect(initialReason).toBeVisible()
+    await page.mouse.move(0, 0)
+    await expect(initialReason).toBeHidden()
+
+    await section.getByRole('button', {name: 'Before disabled controls'}).focus()
+    await page.keyboard.press('Tab')
+    await expect(fieldHelp).toBeFocused()
+    await expect(initialReason).toBeVisible()
+    await expect(fieldHelp).toHaveAccessibleDescription('Select a record before saving.')
+    await page.keyboard.press('Escape')
+    await expect(initialReason).toBeHidden()
+
+    await page.keyboard.press('Tab')
+    await expect(submitHelp).toBeFocused()
+    await expect(initialReason).toBeVisible()
+    await page.keyboard.press('Enter')
+    await page.keyboard.press('Space')
+    await section.locator('form').evaluate(form => (form as HTMLFormElement).requestSubmit())
+    await expect(output).toHaveText('0')
+
+    // Change the reason through the live binding while the keyboard stays on the same trigger.
+    await submitHelp.dispatchEvent('keydown', {key: 'F2', bubbles: true})
+    await expect(submitHelp).toBeFocused()
+    await expect(section.getByRole('tooltip').filter({hasText: 'Wait for the record to finish loading.'})).toBeVisible()
+    await expect(submitHelp).toHaveAccessibleDescription('Wait for the record to finish loading.')
+
+    await page.keyboard.press('Tab')
+    const select = section.getByRole('combobox', {name: 'Availability'})
+    await expect(select).toBeFocused()
+    await expect(select).toHaveAccessibleDescription('Archived — Archived records cannot be selected.')
+    await expect(section.getByRole('tooltip').filter({hasText: 'Archived records cannot be selected.'})).toBeVisible()
+    await section.getByRole('button', {name: 'Enable controls'}).click()
+    await expect(submit).toBeEnabled()
+    await submit.click()
+    await expect(output).toHaveText('1')
+})
+
 test('scrolling Layout supplies a real keyboard focus entry and clears it when scrolling is disabled', async ({page}) => {
     const toggle = page.getByRole('button', {name: 'Toggle layout scrolling', exact: true})
     const owner = page.getByRole('region', {name: 'Keyboard scroll owner', exact: true})

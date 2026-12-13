@@ -1,3 +1,4 @@
+import type {Disabled} from '../../src/index.js'
 import {
     Button, CapillaryUiApp, Checkbox, DatePicker, DateTimePicker, Dropdown, FilterMode, GroupBox,
     Layout, OptionGroup, OptionsBox, Panel, ProgressBar, QuadCheckbox, RadioButton, RadioGroup, Textbox, TimePicker, Toggle, Toolbar,
@@ -8,7 +9,7 @@ function text() {
     return h('span', {'data-text': ''}, 'Ag Text')
 }
 
-function controls(state: {disabled?: boolean, busy?: boolean, error?: string} = {}) {
+function controls(state: {disabled?: Disabled, busy?: boolean, error?: string} = {}) {
     return [
         h(Textbox, {...state, label: text(), defaultValue: 'Ag Text'}),
         h(Dropdown, {...state, label: text(), options: [{value: 'a', label: 'Ag Text'}]}),
@@ -45,7 +46,8 @@ class LineControlsApp extends CapillaryUiApp {
             h(Layout, {id: 'tall', horizontal: true, className: 'control-row tall-row'}, ...controls()),
             ...(['disabled', 'busy', 'error'] as const).map((state) => h(Layout, {
                 id: state, horizontal: true, className: 'control-row',
-            }, ...controls({[state]: state === 'error' ? 'Required' : true}))),
+            }, ...controls(state === 'disabled' ? {disabled: {reason: 'This row demonstrates disabled controls.'}}
+                : state === 'error' ? {error: 'Required'} : {busy: true}))),
             h(Layout, {id: 'variants', horizontal: true, className: 'control-row'},
                 h(Textbox, {type: 'password', defaultValue: 'password', ariaLabel: 'Password'}),
                 h(Textbox, {placeholder: 'Ag Text', ariaLabel: 'Placeholder'}),

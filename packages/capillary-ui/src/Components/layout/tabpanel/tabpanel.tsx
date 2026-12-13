@@ -1,3 +1,4 @@
+import type {Disabled} from '../../dialog/disabled.js'
 import {Component, css, isVNode} from '../../component.js'
 import type {ComponentProps, CapillaryUiChild, Key, LivePropContract} from '../../component.js'
 import {
@@ -24,7 +25,7 @@ import type {LiteralRouteDescriptor} from '../../../routing/route.js'
 export interface TabDefinition {
     id: Key
     label?: CapillaryUiChild
-    disabled?: boolean
+    disabled?: Disabled
     content?: CapillaryUiChild
     component?: CapillaryUiChild
     route?: LiteralRouteDescriptor
@@ -48,7 +49,7 @@ export interface TabPanelProps extends ValueControlProps<Key | null>, LivePropCo
 interface NormalizedTab extends RoutedSelectionItem {
     id: Key
     label: CapillaryUiChild
-    disabled: boolean
+    disabled: Disabled
     content: CapillaryUiChild
     route?: LiteralRouteDescriptor
 }
@@ -201,7 +202,7 @@ function extractTabs(props: TabPanelProps): NormalizedTab[] {
             return {
                 id: tabProps.id ?? `tab-${index + 1}`,
                 label: tabProps.label ?? `Tab ${index + 1}`,
-                disabled: Boolean(tabProps.disabled),
+                disabled: tabProps.disabled ?? false,
                 content: tabProps.children ?? [],
                 ...(tabProps.route == null ? {} : {route: tabProps.route}),
             }
@@ -210,7 +211,7 @@ function extractTabs(props: TabPanelProps): NormalizedTab[] {
         ? direct.map((tab: TabDefinition) => ({
             ...tab,
             label: tab.label ?? String(tab.id),
-            disabled: Boolean(tab.disabled),
+            disabled: tab.disabled ?? false,
             content: tab.content ?? tab.component ?? [],
             ...(tab.route == null ? {} : {route: tab.route}),
         }))

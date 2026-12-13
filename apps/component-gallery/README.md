@@ -28,8 +28,10 @@ The header island carries the page navbar and a control toolbar below it:
   line-input page, so the selector demonstrates one emitter state consistently
   throughout the gallery. The error state raises a simulated load error.
 - **Component state** — checkboxes for `disabled`, `required`, `read-only`,
-  a `busy` override, and a validation-error override exposed on `GalleryModel`
-  for gallery pages to apply to showcased controls.
+  `suggested`, a `busy` override, and a validation-error override. The
+  **Suggested** switch marks the existing checkboxes, radio group, textboxes,
+  dropdowns, and date/time inputs in place on the **Line inputs** page. The
+  Toggle, Button, and Progress groups each show one badge placement example.
 
 Both layout variants render the same island structure: a header island with
 the navbar and control toolbar, a routed page body, and a footer island with
@@ -43,7 +45,7 @@ keeps the whole composition flush through its zero gap token.
 
 | Page | Content |
 | --- | --- |
-| Line inputs | One island and one combined `PanelToolbar`, with three section rows (checkboxes, basic inputs, date/time). Each row contains vertical `GroupBox` columns of intrinsic states and content variants. Shared `live()` flags apply throughout. Groups grow toward a soft 15rem preference, accommodate wider content, and shrink fields before wrapping. The sidebar offers section navigation, an evenly inset Filters group, and shared data state. |
+| Line inputs | One island and one combined `PanelToolbar`, with rows for checkboxes, basic inputs, and date/time variants. Shared `live()` flags apply throughout. Groups grow toward a soft 15rem preference, accommodate wider content, and shrink fields before wrapping. The sidebar offers section navigation, an evenly inset Filters group, and shared data state. |
 | Data components | `DataTable`, `ListView`, `TreeView`, and `BlockGraph` share the toolbar-controlled emitter. Initial and replacement loading render skeletons; refresh loading retains data while busy; Ready shows data. Error and table retry remain distinct. BlockGraph groups by team and status; its models are owned and disposed by `GalleryModel`. A separate panel keeps ready-but-empty table/list/tree examples visible. |
 
 Navigation uses the public router (`createBrowserRouter` +

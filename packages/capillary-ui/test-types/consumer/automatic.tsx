@@ -42,6 +42,7 @@ import {
 
 const tree = <Panel header="Automatic"><Button label="Save" /></Panel>
 const pending = new Emitter(false)
+const pendingAvailability = pending.map(value => value ? {reason: 'Wait for the pending action.'} : false as const)
 const hint = <Tooltip text="Hold Shift for small steps" trigger={({ariaDescribedBy, triggerRef}) =>
     <Button icon="pan" ariaLabel="Pan" title="" ariaDescribedBy={ariaDescribedBy} buttonRef={triggerRef}/>} />
 // @ts-expect-error Tooltip content is noninteractive plain supplemental text.
@@ -75,7 +76,7 @@ const describedMenu = <Tooltip text="Create an item" trigger={({ariaDescribedBy,
     <MenuButton label="Create" ariaDescribedBy={ariaDescribedBy} buttonRef={triggerRef} title="" busy={live(pending)} error={null} items={[]}/>} />
 void [legacyCanvas, describedMenu]
 const interactions = <Panel>
-    <MenuButton icon="add" ariaLabel="Create" disabled={live(pending)} items={[{id: 'class', label: 'Class', onSelect: () => {}}]}/>
+    <MenuButton icon="add" ariaLabel="Create" disabled={live(pendingAvailability)} items={[{id: 'class', label: 'Class', onSelect: () => {}}]}/>
     <DropdownMenu label="Commands" anchor={null} items={[{id: 'group', kind: 'group', label: 'Create', items: [{id: 'type', label: 'Type', onSelect: () => {}}]}]}/>
     <Button icon="add" appearance="subtle" ariaLabel="Add item" busy={live(pending)} disableWhileRunning={false}
         ariaControls="item-popup" ariaExpanded={false} ariaHasPopup="dialog"/>
@@ -145,9 +146,10 @@ const outlet = <RouteOutlet
 />
 const radioOptions = new Emitter([['one', 'One']] as const)
 const radioDisabled = new Emitter(false)
+const radioAvailability = radioDisabled.map(value => value ? {reason: 'Selection is locked.'} : false as const)
 const radio = <RadioGroup
     options={radioOptions.get()}
-    disabled={live(radioDisabled)}
+    disabled={live(radioAvailability)}
     required={live(radioDisabled)}
 />
 

@@ -1,5 +1,8 @@
+import {AnchoredTooltip} from '../dialog/tooltip.js'
+import {disabledHost, disabledReason, disabledTooltip} from '../dialog/disabled.js'
+import type {Disabled} from '../dialog/disabled.js'
 import {Component, css} from '../component.js'
-import type {ComponentProps, CapillaryUiChild, LivePropContract} from '../component.js'
+import type {ComponentDependency, ComponentProps, CapillaryUiChild, LivePropContract} from '../component.js'
 import {componentClass, controlId} from '../controlUtils.js'
 import {ErrorMessage} from '../status/statusPresentation.js'
 import {DeclarativeRegion, readDeclarativeRegions} from './declarativeRegion.js'
@@ -16,7 +19,7 @@ export interface OptionGroupBaseProps extends ComponentProps,
     ariaLabel?: string
     /** @deprecated Supply `<OptionGroupHeaderEnd>` as a direct child. */
     headerEnd?: never
-    disabled?: boolean
+    disabled?: Disabled
     required?: boolean
     busy?: boolean
     error?: unknown
@@ -55,10 +58,12 @@ export class OptionGroup<TProps extends OptionGroupBaseProps = OptionGroupBasePr
             busy = false,
             error = null,
         } = this.props
-        return <Host className={componentClass(this.props) || null}>
+        const reason = disabledReason(disabled), reasonId = `${this.groupId}-disabled`
+        return <Host {...disabledHost(reason, reasonId, label == null ? {label: ariaLabel} : {labelledBy: `${this.groupId}-label`})} className={componentClass(this.props) || null}>
             <fieldset
+                className={this.optionGroupFieldsetClass()}
                 id={this.groupId}
-                disabled={disabled}
+                disabled={reason != null}
                 aria-label={label == null ? ariaLabel : null}
                 aria-required={required ? 'true' : null}
                 aria-busy={busy ? 'true' : null}
@@ -66,14 +71,21 @@ export class OptionGroup<TProps extends OptionGroupBaseProps = OptionGroupBasePr
                 aria-invalid={error == null ? null : 'true'}
                 aria-describedby={error == null ? null : this.errorId}
             >
-                {label != null || headerEnd != null ? <legend>
-                    {label != null ? <span>{label}</span> : null}
-                    {headerEnd}
-                </legend> : null}
+                {this.renderOptionGroupLegend(label, headerEnd, reason != null)}
                 {content}
             </fieldset>
             {this.renderOptionGroupError(error)}
+            {disabledTooltip(reason, reasonId)}
         </Host>
+    }
+
+    protected optionGroupFieldsetClass(): string | undefined { return undefined }
+
+    protected renderOptionGroupLegend(label: CapillaryUiChild, headerEnd: CapillaryUiChild, disabled: boolean): CapillaryUiChild {
+        return label != null || headerEnd != null ? <legend inert={disabled}>
+            {label != null ? <span id={`${this.groupId}-label`}>{label}</span> : null}
+            {headerEnd}
+        </legend> : null
     }
 
     /** Shared error anatomy for OptionGroup specializations. */
@@ -82,7 +94,7 @@ export class OptionGroup<TProps extends OptionGroupBaseProps = OptionGroupBasePr
     }
 
     static override hostName = 'option-group'
-    static override dependencies = [OptionGroupHeaderEnd, ErrorMessage]
+    static override dependencies: ComponentDependency[] = [AnchoredTooltip, OptionGroupHeaderEnd, ErrorMessage]
 
     static css = css`
         & {

@@ -19,6 +19,7 @@ import {
 
 const label = new Emitter('Save')
 const disabled = new Emitter(false)
+const disabledReason = disabled.map(value => value ? {reason: 'A save is in progress.'} : false as const)
 const inputValue = new Emitter('Ada')
 const numericValue = new Emitter(1)
 const refresh = new AsyncCommand<void, void>({execute: () => undefined})
@@ -30,7 +31,7 @@ const radioOptions = new Emitter([
 
 const automaticTree = (
     <Panel header="Automatic JSX">
-        <Button label={label} disabled={live(disabled)} />
+        <Button label={label} disabled={live(disabledReason)} />
         <Button label="Refresh" command={refresh} />
         <Button label="Save name" command={bindCommand(saveName, {name: inputValue})} />
         <Textbox valueEmitter={inputValue} />
@@ -53,14 +54,16 @@ const overviewRoute = defineRoute('overview')
 const routedLink = <RouteLink to={overviewRoute}>Overview</RouteLink>
 const liveRadioState = <RadioGroup
     options={radioOptions.get()}
-    disabled={live(disabled)}
+    disabled={live(disabledReason)}
     required={live(disabled)}
 />
 
 // @ts-expect-error Automatic JSX checks intrinsic ref node types.
 const invalidInput = <input ref={{current: 'not-an-input'}} />
-// @ts-expect-error Automatic JSX checks component prop types.
-const invalidAutomaticTree = <Button disabled="yes" />
+// @ts-expect-error Disabling a control requires a reason.
+const invalidAutomaticTree = <Button disabled />
+// @ts-expect-error A disabled state object requires a reason.
+const missingDisabledReason = <Button disabled={{}} />
 // @ts-expect-error A Button command needs void arguments or an explicit binding.
 const invalidButtonCommand = <Button label="Save" command={saveName} />
 // @ts-expect-error A declared command owns its activation callback.
@@ -99,6 +102,7 @@ void routedLink
 void liveRadioState
 void invalidInput
 void invalidAutomaticTree
+void missingDisabledReason
 void invalidButtonCommand
 void invalidButtonCommandCallback
 void invalidLiveProp

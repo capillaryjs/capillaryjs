@@ -43,8 +43,8 @@ export class RecordEditor extends Component {
         return <Dialog title={title} valueEmitter={this.open}
                        description="Changes apply to this shared in-memory scenario. Regenerating the scenario resets edits."
                        onClose={() => editor.set(null)}>
-            <DialogActions><Button label="Cancel" disabled={busy} onClick={() => editor.set(null)}/><Button
-                label={resolving ? title : "Save record"} busy={live(mutate.isRunning)} disabled={busy}
+            <DialogActions><Button label="Cancel" disabled={busy ? {reason: 'Wait for the current operation to finish.'} : false} onClick={() => editor.set(null)}/><Button
+                label={resolving ? title : "Save record"} busy={live(mutate.isRunning)} disabled={busy ? {reason: 'Wait for the current operation to finish.'} : false}
                 onClick={() => void this.save()}/></DialogActions>
             {error && <p role="alert" className="fetch-notice error">{error}</p>}
             {resolving ? <p>Mark “{current?.row?.name}”
@@ -52,29 +52,29 @@ export class RecordEditor extends Component {
                 <div className="editor-fields">
                     <Dropdown key={`projects-${bootstrap.get()?.metadata.seed}`} label="Project"
                               valueEmitter={this.fields.project!} options={bootstrap.get()?.choices.projects ?? []}
-                              disabled={current?.action === "edit" || busy} required/>
+                              disabled={current?.action === "edit" || busy ? {reason: 'Record type is fixed when editing an existing record.'} : false} required/>
                     <Dropdown label="Phase" placeholder="Choose a phase…" valueEmitter={this.fields.phase!}
-                              options={this.choices} disabled={current?.action === "edit" || busy} required/>
+                              options={this.choices} disabled={current?.action === "edit" || busy ? {reason: 'Record type is fixed when editing an existing record.'} : false} required/>
                     <Textbox label={delay ? "Delay description" : "Issue title"} valueEmitter={this.fields.title!}
-                             required maxLength={180} disabled={busy}/>
+                             required maxLength={180} disabled={busy ? {reason: 'Wait for the current operation to finish.'} : false}/>
                     {!delay && <><Textbox label="Description" valueEmitter={this.fields.description!}
-                                          disabled={busy}/><Dropdown label="Severity"
+                                          disabled={busy ? {reason: 'Wait for the current operation to finish.'} : false}/><Dropdown label="Severity"
                                                                      valueEmitter={this.fields.severity!}
                                                                      options={["low", "medium", "high", "critical"].map(value => ({
                                                                          value,
                                                                          label: human(value)
-                                                                     }))} disabled={busy}/><Dropdown
+                                                                     }))} disabled={busy ? {reason: 'Wait for the current operation to finish.'} : false}/><Dropdown
                         label="Assigned person" valueEmitter={this.fields.person!}
                         options={[{value: "__none", label: "Unassigned"}, ...bootstrap.get()?.choices.people ?? []]}
-                        disabled={busy}/><Textbox label="Due date" type="date" valueEmitter={this.fields.due!}
-                                                  disabled={busy}/><Textbox label="Estimated cost · DKK" type="number"
+                        disabled={busy ? {reason: 'Wait for the current operation to finish.'} : false}/><Textbox label="Due date" type="date" valueEmitter={this.fields.due!}
+                                                  disabled={busy ? {reason: 'Wait for the current operation to finish.'} : false}/><Textbox label="Estimated cost · DKK" type="number"
                                                                             valueEmitter={this.fields.estimate!}
-                                                                            disabled={busy}/></>}
+                                                                            disabled={busy ? {reason: 'Wait for the current operation to finish.'} : false}/></>}
                     {delay && <><Textbox label="Estimated lost hours" type="number"
                                          valueEmitter={this.fields.lostHours!}
-                                         disabled={busy || current?.action === "edit"}/><Textbox
+                                         disabled={busy || current?.action === "edit" ? {reason: 'This field is fixed when editing an existing record.'} : false}/><Textbox
                         label="Estimated schedule impact · days" type="number" valueEmitter={this.fields.impactDays!}
-                        disabled={busy || current?.action === "edit"}/></>}
+                        disabled={busy || current?.action === "edit" ? {reason: 'This field is fixed when editing an existing record.'} : false}/></>}
                     {current?.action === "create" &&
                         <p className="muted">{delay ? "Recorded as an active, reduced-capacity delay with an unclassified cause." : "Recorded as an open issue with an unknown, suspected cause. No actual cost is invented; actual costs come from attributed resource entries."}</p>}
                 </div>}

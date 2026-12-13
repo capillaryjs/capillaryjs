@@ -1,5 +1,9 @@
+import {AnchoredTooltip} from '../dialog/tooltip.js'
+import {disabledHost, disabledReason, disabledTooltip} from '../dialog/disabled.js'
+import type {Disabled} from '../dialog/disabled.js'
 import {Component, css} from '../component.js'
 import type {
+    ComponentDependency,
     ComponentProps,
     CapillaryUiChild,
     Key,
@@ -15,6 +19,8 @@ import {
 import type {ValueControlProps, ValueEmitter} from '../controlUtils.js'
 import {ErrorMessage} from '../status/statusPresentation.js'
 import {CheckableControl} from './CheckableControl.js'
+import {inputDescription} from './inputDescription.js'
+import type {InputDescriptionProps} from './inputDescription.js'
 import {
     CommandInvocationPresentation,
     commandSource,
@@ -37,7 +43,7 @@ interface RadioButtonCommonProps extends ComponentProps,
     name?: string
     value?: Key
     checked?: boolean
-    disabled?: boolean
+    disabled?: Disabled
     required?: boolean
     /** Keeps the radio focusable while preventing selection changes. */
     readOnly?: boolean
@@ -54,7 +60,7 @@ export type RadioButtonProps = RadioButtonCommonProps & (
 /** A native radio input with its associated label and visual control shell. */
 export class RadioButton extends CheckableControl<RadioButtonProps> {
     static override liveProps = radioButtonLiveProps
-    static override dependencies = [ErrorMessage]
+    static override dependencies: ComponentDependency[] = [AnchoredTooltip, ErrorMessage]
     readonly inputId: string
     readonly errorId: string
     private readonly commandPresentation = new CommandInvocationPresentation(() => this.update())
@@ -91,10 +97,12 @@ export class RadioButton extends CheckableControl<RadioButtonProps> {
         const invocationError = this.commandPresentation.error(commandErrors)
         const isBusy = busy || commandRunning
         const displayedError = error ?? invocationError ?? commandError
-        const isDisabled = disabled || (commandRunning && disableWhileRunning)
+        const reason = disabledReason(disabled)
+        const isDisabled = reason != null || (commandRunning && disableWhileRunning)
+        const reasonId = `${this.inputId}-disabled`
         const Host = this.Host
-        return <Host className={componentClass(this.props) || null}>
-            <label htmlFor={this.inputId}>
+        return <Host {...disabledHost(reason, reasonId, {labelledBy: `${this.inputId}-label`})} className={componentClass(this.props) || null}>
+            <label id={`${this.inputId}-label`} htmlFor={this.inputId}>
                 <input
                     id={this.inputId}
                     type="radio"
@@ -130,6 +138,7 @@ export class RadioButton extends CheckableControl<RadioButtonProps> {
                 {label}
             </label>
             {displayedError == null ? null : <ErrorMessage id={this.errorId} error={displayedError} />}
+            {disabledTooltip(reason, reasonId)}
         </Host>
     }
 
@@ -164,7 +173,7 @@ export class RadioButton extends CheckableControl<RadioButtonProps> {
 
 interface RadioGroupCommonProps<TValue extends Key = string>
     extends ValueControlProps<TValue>,
-        LivePropContract<(typeof radioGroupLiveProps)[number]>, CommandInteractionOptions {
+        LivePropContract<(typeof radioGroupLiveProps)[number]>, CommandInteractionOptions, InputDescriptionProps {
     id?: string | number | null
     /** Ordinary option data; an owning render must resolve any reactive source. */
     options?: readonly RadioOption<TValue>[]
@@ -172,7 +181,7 @@ interface RadioGroupCommonProps<TValue extends Key = string>
     ariaLabel?: string
     name?: string
     /** Accepts a boolean or `live(booleanEmitter)` in JSX/`h()` templates. */
-    disabled?: boolean
+    disabled?: Disabled
     /** Accepts a boolean or `live(booleanEmitter)` in JSX/`h()` templates. */
     required?: boolean
     /** Keeps the selected value focusable while preventing user changes. */
@@ -192,7 +201,7 @@ export type RadioGroupProps<TValue extends Key = string> = RadioGroupCommonProps
 /** A native-radio group that owns one selected option value. */
 export class RadioGroup<TValue extends Key = string>
     extends Component<RadioGroupProps<TValue>> {
-    static dependencies = [RadioButton, ErrorMessage]
+    static override dependencies: ComponentDependency[] = [AnchoredTooltip, RadioButton, ErrorMessage]
     static override liveProps = radioGroupLiveProps
 
     readonly valueEmitter: ValueEmitter<TValue>
@@ -273,11 +282,13 @@ export class RadioGroup<TValue extends Key = string>
         const invocationError = this.commandPresentation.error(commandErrors)
         const isBusy = busy || commandRunning
         const displayedError = error ?? invocationError ?? commandError
-        const isDisabled = disabled || (commandRunning && disableWhileRunning)
+        const reason = disabledReason(disabled)
+        const isDisabled = reason != null || (commandRunning && disableWhileRunning)
         validateRadioOptions(options)
         const selectedValue = this.valueEmitter.get()
+        const reasonId = `${this.groupId}-disabled`
         const Host = this.Host
-        return <Host
+        return <Host {...disabledHost(reason, reasonId, label == null ? {label: this.props.ariaLabel} : {labelledBy: `${this.groupId}-label`})}
             className={componentClass(this.props) || null}
         >
             <fieldset
@@ -288,13 +299,12 @@ export class RadioGroup<TValue extends Key = string>
                 aria-required={required ? 'true' : null}
                 aria-busy={isBusy ? 'true' : null}
                 data-cap-busy-visible={this.presentBusy(isBusy && displayedError == null) ? '' : null}
-                aria-invalid={displayedError == null ? null : 'true'}
-                aria-describedby={displayedError == null ? null : this.errorId}
+                {...inputDescription(this.props, displayedError, this.errorId)}
                 onClick={(event: MouseEvent) => {
                     if (readOnly) event.preventDefault()
                 }}
             >
-                {label == null ? null : <legend>{label}</legend>}
+                {label == null ? null : <legend id={`${this.groupId}-label`}>{label}</legend>}
                 {options.map(([value, optionLabel], index) => <RadioButton
                     key={String(value)}
                     id={`${this.groupId}-${index}`}
@@ -302,7 +312,6 @@ export class RadioGroup<TValue extends Key = string>
                     value={value}
                     label={optionLabel}
                     checked={Object.is(selectedValue, value)}
-                    disabled={isDisabled}
                     required={required}
                     busy={isBusy && displayedError == null && Object.is(selectedValue, value)}
                     onChange={(checked, event) => {
@@ -311,6 +320,7 @@ export class RadioGroup<TValue extends Key = string>
                 />)}
             </fieldset>
             {displayedError == null ? null : <ErrorMessage id={this.errorId} error={displayedError} />}
+            {disabledTooltip(reason, reasonId)}
         </Host>
     }
 

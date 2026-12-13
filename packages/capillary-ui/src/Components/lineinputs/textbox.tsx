@@ -1,6 +1,9 @@
+import {AnchoredTooltip} from '../dialog/tooltip.js'
+import {disabledHost, disabledReason, disabledTooltip} from '../dialog/disabled.js'
+import type {Disabled} from '../dialog/disabled.js'
 import {FetchState} from '@capillaryjs/capillary'
 import {css} from '../component.js'
-import type {CapillaryUiChild, LivePropContract, Ref} from '../component.js'
+import type {ComponentDependency, CapillaryUiChild, LivePropContract, Ref} from '../component.js'
 import {
     componentClass,
     controlId,
@@ -30,7 +33,7 @@ interface TextboxCommonProps extends ValueControlProps<string>,
     type?: string
     list?: string
     name?: string
-    disabled?: boolean
+    disabled?: Disabled
     required?: boolean
     readOnly?: boolean
     busy?: boolean
@@ -59,7 +62,7 @@ export type TextboxProps = TextboxCommonProps & (
 
 export class Textbox extends LabeledInputControl<TextboxProps> {
     static override liveProps = textboxLiveProps
-    static override dependencies = [ErrorMessage]
+    static override dependencies: ComponentDependency[] = [AnchoredTooltip, ErrorMessage]
     readonly inputId: string
     readonly errorId: string
     readonly valueEmitter: ValueEmitter<string>
@@ -124,11 +127,13 @@ export class Textbox extends LabeledInputControl<TextboxProps> {
         const invocationError = this.commandPresentation.error(commandErrors)
         const isBusy = busy || valueLoading || commandRunning
         const displayedError = error ?? invocationError ?? commandError
-        const isDisabled = disabled || (commandRunning && disableWhileRunning)
+        const reason = disabledReason(disabled)
+        const isDisabled = reason != null || (commandRunning && disableWhileRunning)
 
+        const reasonId = `${this.inputId}-disabled`
         const Host = this.Host
-        return <Host className={componentClass(this.props) || null}>
-            {label == null ? null : <label htmlFor={this.inputId}>{label}</label>}
+        return <Host {...disabledHost(reason, reasonId, label == null ? {label: ariaLabel} : {labelledBy: `${this.inputId}-label`})} className={componentClass(this.props) || null}>
+            {label == null ? null : <label id={`${this.inputId}-label`} htmlFor={this.inputId}>{label}</label>}
             <input
                 id={this.inputId}
                 name={name}
@@ -177,6 +182,7 @@ export class Textbox extends LabeledInputControl<TextboxProps> {
                 }}
             />
             {displayedError == null ? null : <ErrorMessage id={this.errorId} error={displayedError} />}
+            {disabledTooltip(reason, reasonId)}
         </Host>
     }
 

@@ -121,6 +121,7 @@ export class GalleryModel {
         owner: this,
         purpose: 'component disabled state',
     })
+    readonly componentAvailability = this.componentDisabled.map(value => value ? {reason: 'Controls are disabled by the gallery setting.'} : false as const)
     readonly componentRequired = new Emitter(false, {
         owner: this,
         purpose: 'component required state',
@@ -128,6 +129,10 @@ export class GalleryModel {
     readonly componentReadOnly = new Emitter(false, {
         owner: this,
         purpose: 'component read-only state',
+    })
+    readonly componentSuggested = new Emitter(false, {
+        owner: this,
+        purpose: 'component suggested state',
     })
     readonly componentBusyFlag = new Emitter(false, {
         owner: this,
@@ -214,9 +219,11 @@ export class GalleryModel {
             this.dataItems,
             ...this.progressValues,
             this.blockItems,
+            this.componentAvailability,
             this.componentDisabled,
             this.componentRequired,
             this.componentReadOnly,
+            this.componentSuggested,
             this.componentBusyFlag,
             this.componentErrorFlag,
             this.componentBusy,

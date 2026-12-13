@@ -112,7 +112,7 @@ export class IssuesScreen extends ScreenView {
                                             />
                                             <Button
                                                 label={delay ? "End delay" : "Resolve issue"}
-                                                disabled={["ended", "resolved", "closed"].includes(String(result.detail.record?.status))}
+                                                disabled={["ended", "resolved", "closed"].includes(String(result.detail.record?.status)) ? {reason: 'This issue has already been closed or resolved.'} : false}
                                                 onClick={() => editor.set({
                                                     kind: delay ? "delay" : "issue",
                                                     action: "resolve",

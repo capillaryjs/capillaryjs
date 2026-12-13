@@ -40,7 +40,7 @@ class BlockSelectionToolbar extends Component<DistributionAnalysisProps> {
             </p>
             <Button
                 label="Clear selection"
-                disabled={selectedPath == null}
+                disabled={selectedPath == null ? {reason: 'Select a block to drill down.'} : false}
                 onClick={() => model.blockSelection.clear('distribution selection cleared')}
             />
         </Toolbar>

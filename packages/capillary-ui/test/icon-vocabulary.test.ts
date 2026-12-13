@@ -16,7 +16,7 @@ afterEach(() => document.body.replaceChildren())
 after(() => window.close())
 
 const recordIcons: readonly IconName[] = ['file', 'package', 'code', 'terminal', 'search',
-    'check', 'warning', 'info', 'error']
+    'check', 'warning', 'info', 'error', 'sparkle', 'lightbulb']
 
 test('record and status icons are distinct local decorative masks in the existing vocabulary', () => {
     const masks = new Set<string>()
@@ -54,7 +54,7 @@ test('new status icons keep accessible native action and explicit disabled/busy 
     button.click()
     assert.equal(clicks, 1)
     assert.ok(button.querySelector('cap-icon'))
-    action.setProps({...props, disabled: true})
+    action.setProps({...props, disabled: {reason: 'This action is disabled for this test.'}})
     assert.equal(button.hasAttribute('aria-busy'), false)
     assert.equal(button.disabled, true)
     action.destroy()

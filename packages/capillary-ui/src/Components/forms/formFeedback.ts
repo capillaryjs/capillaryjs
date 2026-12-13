@@ -6,7 +6,7 @@ import type {CommandSource} from '../commandSupport.js'
 export interface FormFeedback {
     readonly settings: ReadableEmitter<{
         readonly source: CommandSource
-        readonly disabled: boolean
+        readonly disabledReason: string | undefined
         readonly guardRunning: boolean
         readonly errorsInline: boolean
     }>

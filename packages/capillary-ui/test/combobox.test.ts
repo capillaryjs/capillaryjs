@@ -21,7 +21,7 @@ const flush = async () => { for (let n = 0; n < 16; n++) await Promise.resolve()
 const input = () => document.querySelector<HTMLInputElement>('[role="combobox"]')!
 const key = (value: string, isComposing = false) => input().dispatchEvent(new KeyboardEvent('keydown', {key: value, isComposing, bubbles: true, cancelable: true}))
 const search = (value: string) => { input().value = value; input().dispatchEvent(new Event('input', {bubbles: true})) }
-const options = [{value: 'a', label: 'Alpha'}, {value: 'disabled', label: 'Unavailable', disabled: true}, {value: 'b', label: 'Beta'}] as const
+const options = [{value: 'a', label: 'Alpha'}, {value: 'disabled', label: 'Unavailable', disabled: {reason: 'This option is reserved.'}}, {value: 'b', label: 'Beta'}] as const
 
 test('searching and keyboard exploration do not change accepted selection or invoke actions', () => {
     const value = new Emitter<string | null>('a')

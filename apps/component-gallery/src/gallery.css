@@ -139,6 +139,20 @@ body {
     gap: 1rem 0;
 }
 
+/* Keep the control box in the column layout so the icon can overlay it. */
+.gallery-suggestible {
+    display: contents;
+}
+
+.gallery-suggestible > .cap-field-control {
+    display: grid;
+}
+
+.gallery-suggestible > .cap-field-control:has(> :is(cap-checkbox, cap-tricheckbox, cap-quadcheckbox,
+    cap-textbox, cap-dropdown, cap-toggle, cap-progressbar)) {
+    align-self: stretch;
+}
+
 .gallery-data-grid {
     flex-wrap: wrap;
     align-items: stretch;

@@ -1,3 +1,4 @@
+import type {Disabled} from '../dialog/disabled.js'
 import {Component, css} from '../component.js'
 import type {CapillaryUiChild, Key, LivePropContract, Ref} from '../component.js'
 import {componentClass, controlId, createValueEmitter} from '../controlUtils.js'
@@ -15,7 +16,7 @@ export interface MenuButtonProps extends ValueControlProps<boolean>, LivePropCon
     icon?: IconName
     ariaLabel?: string
     appearance?: 'standard' | 'subtle'
-    disabled?: boolean
+    disabled?: Disabled
     busy?: boolean
     error?: unknown
     buttonRef?: Ref<HTMLButtonElement>

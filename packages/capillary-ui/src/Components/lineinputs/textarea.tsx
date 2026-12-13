@@ -1,6 +1,9 @@
+import {AnchoredTooltip} from '../dialog/tooltip.js'
+import {disabledHost, disabledReason, disabledTooltip} from '../dialog/disabled.js'
+import type {Disabled} from '../dialog/disabled.js'
 import {FetchState} from '@capillaryjs/capillary'
 import {css} from '../component.js'
-import type {CapillaryUiChild, LivePropContract, Ref} from '../component.js'
+import type {ComponentDependency, CapillaryUiChild, LivePropContract, Ref} from '../component.js'
 import {componentClass, controlId, createValueEmitter, invoke} from '../controlUtils.js'
 import type {ValueControlProps, ValueEmitter} from '../controlUtils.js'
 import {ErrorMessage} from '../status/statusPresentation.js'
@@ -21,7 +24,7 @@ interface TextAreaCommonProps extends ValueControlProps<string>, InputDescriptio
     rows?: number
     cols?: number
     wrap?: 'soft' | 'hard' | 'off'
-    disabled?: boolean
+    disabled?: Disabled
     required?: boolean
     readOnly?: boolean
     busy?: boolean
@@ -46,7 +49,7 @@ export type TextAreaProps = TextAreaCommonProps & (
 export class TextArea extends LabeledInputControl<TextAreaProps> {
     static override hostName = 'textarea'
     static override liveProps = textareaLiveProps
-    static override dependencies = [ErrorMessage]
+    static override dependencies: ComponentDependency[] = [AnchoredTooltip, ErrorMessage]
     readonly inputId: string
     readonly errorId: string
     readonly valueEmitter: ValueEmitter<string>
@@ -73,10 +76,12 @@ export class TextArea extends LabeledInputControl<TextAreaProps> {
         const valueLoading = valueFetchState === FetchState.Initial || valueFetchState === FetchState.Loading
         const displayedError = error ?? this.commandPresentation.error(commandErrors)
             ?? (command == null || commandErrors === 'external' ? null : this.snapshot(command).error)
-        const working = busy || valueLoading || running, unavailable = disabled || running && disableWhileRunning
+        const reason = disabledReason(disabled)
+        const working = busy || valueLoading || running, unavailable = reason != null || running && disableWhileRunning
+        const reasonId = `${this.inputId}-disabled`
         const Host = this.Host
-        return <Host className={componentClass(this.props) || null}>
-            {label == null ? null : <label htmlFor={this.inputId}>{label}</label>}
+        return <Host {...disabledHost(reason, reasonId, label == null ? {label: ariaLabel} : {labelledBy: `${this.inputId}-label`})} className={componentClass(this.props) || null}>
+            {label == null ? null : <label id={`${this.inputId}-label`} htmlFor={this.inputId}>{label}</label>}
             <textarea id={this.inputId} name={name} value={value} placeholder={placeholder} rows={rows} cols={cols}
                 wrap={wrap} disabled={unavailable} required={required} readOnly={readOnly} autoComplete={autoComplete}
                 spellcheck={spellCheck} minLength={minLength} maxLength={maxLength} ref={inputRef}
@@ -100,6 +105,7 @@ export class TextArea extends LabeledInputControl<TextAreaProps> {
                     }
                 }}/>
             {displayedError == null ? null : <ErrorMessage id={this.errorId} error={displayedError}/>}
+            {disabledTooltip(reason, reasonId)}
         </Host>
     }
     static override css = css`

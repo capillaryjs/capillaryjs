@@ -154,9 +154,9 @@ export abstract class ScreenView extends Component<ComponentProps & { screen: Sc
         if (!result || !result.total) return <p className="empty-inline">No records match the current filters.</p>;
         return <div className="pager">
             <span>{(result.page * result.pageSize + 1).toLocaleString()}–{Math.min(result.total, (result.page + 1) * result.pageSize).toLocaleString()} of {result.total.toLocaleString()} records</span>
-            <div><Button label="← Previous" disabled={result.page === 0}
+            <div><Button label="← Previous" disabled={result.page === 0 ? {reason: 'You are on the first page.'} : false}
                          onClick={() => this.field("page").set(String(result.page - 1))}/><Button label="Next →"
-                                                                                                  disabled={(result.page + 1) * result.pageSize >= result.total}
+                                                                                                  disabled={(result.page + 1) * result.pageSize >= result.total ? {reason: 'You are on the last page.'} : false}
                                                                                                   onClick={() => this.field("page").set(String(result.page + 1))}/>
             </div>
         </div>;

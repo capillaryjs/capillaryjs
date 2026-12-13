@@ -1,6 +1,9 @@
+import {AnchoredTooltip} from '../dialog/tooltip.js'
+import {disabledHost, disabledReason, disabledTooltip} from '../dialog/disabled.js'
+import type {Disabled} from '../dialog/disabled.js'
 import {css} from '../component.js'
 import {LineControl} from '../lineinputs/LineControl.js'
-import type {ComponentProps, CapillaryUiChild, LivePropContract, Ref} from '../component.js'
+import type {ComponentDependency, ComponentProps, CapillaryUiChild, LivePropContract, Ref} from '../component.js'
 import {classNames, componentClass, controlId, invoke} from '../controlUtils.js'
 import {Icon} from './icon.js'
 import type {IconName} from './icon.js'
@@ -23,7 +26,7 @@ interface ButtonCommonProps extends ComponentProps,
     /** Subtle actions retain button semantics without standalone button chrome. */
     appearance?: 'standard' | 'subtle'
     type?: 'button' | 'reset' | 'submit'
-    disabled?: boolean
+    disabled?: Disabled
     pressed?: boolean
     busy?: boolean
     busyLabel?: CapillaryUiChild
@@ -59,7 +62,7 @@ export type ButtonProps = ButtonCommonProps & (
 /** Native actionable button primitive. */
 export class Button extends LineControl<ButtonProps> {
     static override liveProps = buttonLiveProps
-    static override dependencies = [ErrorMessage, Icon]
+    static override dependencies: ComponentDependency[] = [AnchoredTooltip, ErrorMessage, Icon]
     readonly errorId: string
     private readonly commandPresentation = new CommandInvocationPresentation(() => this.update())
     private nativeButton: HTMLButtonElement | null = null
@@ -150,17 +153,20 @@ export class Button extends LineControl<ButtonProps> {
         const displayedError = error ?? invocationError ?? commandError ?? formError
         const visibleBusy = this.presentBusy(isBusy && displayedError == null)
         const content = visibleBusy ? (busyLabel ?? normalContent) : normalContent
-        const unavailable = disabled || ((busy || commandRunning) && disableWhileRunning) || formSettings?.disabled === true
+        const reason = disabledReason(disabled) ?? formSettings?.disabledReason
+        const unavailable = reason != null || ((busy || commandRunning) && disableWhileRunning)
             || (formRunning && formSettings?.guardRunning === true)
 
+        const reasonId = `${this.errorId}-disabled`
+        const nativeId = id ?? `${this.errorId}-control`
         const Host = this.Host
-        return <Host className={classNames(componentClass(this.props), appearance === 'subtle' ? 'cap-subtle' : '') || null}>
+        return <Host {...disabledHost(reason, reasonId, {label: ariaLabel, labelledBy: ariaLabel == null ? nativeId : undefined, tabIndex})} className={classNames(componentClass(this.props), appearance === 'subtle' ? 'cap-subtle' : '') || null}>
             <button
                 ref={this.captureButton}
-                id={id}
+                id={reason == null ? id : nativeId}
                 name={name}
                 value={value == null ? undefined : String(value)}
-                title={title ?? (icon == null ? undefined : ariaLabel)}
+                title={reason == null ? title ?? (icon == null ? undefined : ariaLabel) : undefined}
                 tabIndex={tabIndex}
                 type={type}
                 formNoValidate={formNoValidate}
@@ -183,6 +189,7 @@ export class Button extends LineControl<ButtonProps> {
                     else invoke(onClick, event)
                 }}
             >{icon == null ? null : <Icon name={icon} />}{content}</button>
+            {disabledTooltip(reason, reasonId)}
             {displayedError == null || displayedError === formError ? null : <ErrorMessage id={this.errorId} error={displayedError} />}
         </Host>
     }

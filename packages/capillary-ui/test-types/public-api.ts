@@ -100,10 +100,11 @@ new CapillaryUiApp({sizing: 'container'})
 const numericValue = new Emitter(1)
 const radioOptions = new Emitter([['one', 'One']] as const)
 const radioDisabled = new Emitter(false)
+const radioAvailability = radioDisabled.map(value => value ? {reason: 'Selection is locked.'} : false as const)
 const radioError = new Emitter<unknown>(null)
 const radio = h(RadioGroup, {
     options: radioOptions.get(),
-    disabled: live(radioDisabled),
+    disabled: live(radioAvailability),
     required: live(radioDisabled),
     error: live(radioError),
 })

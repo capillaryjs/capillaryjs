@@ -13,7 +13,7 @@ class IconVocabularyFixture extends CapillaryUiApp {
                 {names.map(name => <p><Icon name={name} /> {name}</p>)}
                 <span id="scaled-icon" style={{color: '#123456', fontSize: '32px'}}><Icon name="file" /> File</span>
                 <Button icon="search" ariaLabel="Inspect source" appearance="subtle" />
-                <Button icon="check" ariaLabel="Confirm selection" disabled />
+                <Button icon="check" ariaLabel="Confirm selection" disabled={{reason: 'This action is unavailable in the preview.'}} />
                 <Button icon="terminal" ariaLabel="Read output" busy />
             </section>
             <Panel header={<><Icon name="package" /> Source snapshot</>}>

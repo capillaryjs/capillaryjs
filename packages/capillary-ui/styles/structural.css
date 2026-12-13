@@ -143,6 +143,11 @@
             overflow-y: auto;
         }
 
+        [data-cap-disabled-trigger]:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: -2px;
+        }
+
         label[data-cap] {
             user-select: none;
         }
@@ -301,6 +306,42 @@ cap-button > button {
             }
         }
 
+cap-tooltip { display: contents; }
+
+cap-tooltipsurface,
+cap-popover,
+cap-dropdownmenu,
+cap-comboboxoptions { display: contents; }
+        cap-tooltipsurface > [popover],
+        cap-popover > [popover],
+        cap-dropdownmenu > [popover],
+        cap-comboboxoptions > [popover] {
+            position: fixed;
+            inset: auto;
+            margin: 0;
+            inline-size: max-content;
+            max-inline-size: min(28rem, calc(100vw - 1rem));
+            box-sizing: border-box;
+            overflow: auto;
+            padding: var(--panel-padding, .75rem);
+            color: var(--panel-color, inherit);
+            background: var(--panel-background, Canvas);
+            border: var(--panel-border, 1px solid CanvasText);
+            border-radius: var(--panel-radius, .4rem);
+            box-shadow: var(--dialog-shadow);
+            font: inherit;
+        }
+        cap-tooltipsurface > [popover]::backdrop,
+        cap-popover > [popover]::backdrop,
+        cap-dropdownmenu > [popover]::backdrop,
+        cap-comboboxoptions > [popover]::backdrop { background: transparent; }
+        @media (forced-colors: active) { cap-tooltipsurface > [popover],
+ cap-popover > [popover],
+ cap-dropdownmenu > [popover],
+ cap-comboboxoptions > [popover] { border: 1px solid CanvasText; } }
+
+cap-tooltipsurface > [popover] { max-inline-size: min(22rem, calc(100vw - 1rem)); padding: .4rem .6rem; white-space: pre-line; }
+
 cap-error {
             position: absolute;
             z-index: 1200;
@@ -320,8 +361,8 @@ cap-error {
         cap-error > cap-erroricon {
             position: absolute;
             display: flex;
-            width: 1rem;
-            height: 1rem;
+            inline-size: var(--status-icon-size, 1rem);
+            block-size: var(--status-icon-size, 1rem);
             font-size: .9rem;
             color: var(--error-contrast);
             background: var(--error-color);
@@ -1298,38 +1339,6 @@ cap-filterpanel {
             }
         }
 
-cap-popover,
-cap-tooltipsurface,
-cap-dropdownmenu,
-cap-comboboxoptions { display: contents; }
-        cap-popover > [popover],
-        cap-tooltipsurface > [popover],
-        cap-dropdownmenu > [popover],
-        cap-comboboxoptions > [popover] {
-            position: fixed;
-            inset: auto;
-            margin: 0;
-            inline-size: max-content;
-            max-inline-size: min(28rem, calc(100vw - 1rem));
-            box-sizing: border-box;
-            overflow: auto;
-            padding: var(--panel-padding, .75rem);
-            color: var(--panel-color, inherit);
-            background: var(--panel-background, Canvas);
-            border: var(--panel-border, 1px solid CanvasText);
-            border-radius: var(--panel-radius, .4rem);
-            box-shadow: var(--dialog-shadow);
-            font: inherit;
-        }
-        cap-popover > [popover]::backdrop,
-        cap-tooltipsurface > [popover]::backdrop,
-        cap-dropdownmenu > [popover]::backdrop,
-        cap-comboboxoptions > [popover]::backdrop { background: transparent; }
-        @media (forced-colors: active) { cap-popover > [popover],
- cap-tooltipsurface > [popover],
- cap-dropdownmenu > [popover],
- cap-comboboxoptions > [popover] { border: 1px solid CanvasText; } }
-
 cap-datepicker,
 cap-datetimepicker,
 cap-timepicker {
@@ -1555,10 +1564,6 @@ cap-dialog > dialog {
                 background: Canvas;
             }
         }
-
-cap-tooltip { display: contents; }
-
-cap-tooltipsurface > [popover] { max-inline-size: min(22rem, calc(100vw - 1rem)); padding: .4rem .6rem; }
 
 cap-drawer { display: flex; flex: 0 1 auto; flex-direction: column; min-inline-size: 0; min-block-size: 0;
             max-inline-size: 100%; max-block-size: 100%; box-sizing: border-box;
@@ -2729,11 +2734,11 @@ cap-tabline {
             white-space: nowrap;
         }
 
-        cap-tabline > button[role="tab"]:hover:not(:disabled)[aria-selected="false"] {
+        cap-tabline > button[role="tab"]:hover:not([aria-disabled="true"])[aria-selected="false"] {
             background: var(--button-background-hover);
         }
 
-        cap-tabline > button[role="tab"]:not(:disabled)[aria-selected="true"] {
+        cap-tabline > button[role="tab"]:not([aria-disabled="true"])[aria-selected="true"] {
             min-height: var(--control-min-height, 2rem);
             padding-block-start: 3px;
             background: var(--tab-button-background-active);
@@ -2742,7 +2747,7 @@ cap-tabline {
             z-index: 1;
         }
 
-        cap-tabline > button[role="tab"]:not(:disabled)[aria-selected="false"]::after {
+        cap-tabline > button[role="tab"]:not([aria-disabled="true"])[aria-selected="false"]::after {
             content: '';
             position: absolute;
             inset-inline: 0;
@@ -2752,7 +2757,7 @@ cap-tabline {
             z-index: 1;
         }
 
-        cap-tabline > button[role="tab"]:disabled {
+        cap-tabline > button[role="tab"][aria-disabled="true"] {
             color: var(--input-color-disabled);
             background: var(--button-background-disabled);
             border: var(--button-border-disabled);
@@ -2972,8 +2977,83 @@ cap-form { display: block; min-inline-size: 0; }
 
 cap-formfield { display: grid; grid-template-columns: minmax(0, 1fr); gap: .25rem .75rem; min-inline-size: 0; }
         cap-formfield > label { align-self: center; overflow-wrap: anywhere; }
-        cap-formfield .cap-field-control { min-inline-size: 0; --input-width: 100%; --input-min-width: 0px; }
-        cap-formfield .cap-field-control > * { inline-size: 100%; }
+        cap-formfield > .cap-field-control {
+            position: relative;
+            min-inline-size: 0;
+            anchor-scope: --cap-suggestion-edge;
+            --_cap-suggestion-size: var(--status-icon-size, 1rem);
+            --_cap-suggestion-error-offset: 0px;
+        }
+        cap-formfield > .cap-field-control:has(> :is(cap-checkbox, cap-tricheckbox, cap-quadcheckbox, cap-radiobutton, cap-radiogroup,
+    input[type="checkbox"], input[type="radio"], fieldset:has(input[type="radio"]))) {
+            padding-inline-end: calc(var(--_cap-suggestion-size) + max(var(--space-xs, 0px), .25rem));
+        }
+        cap-formfield:has(> label) > .cap-field-control { --input-width: 100%; --input-min-width: 0px; }
+        cap-formfield:has(> label) > .cap-field-control > :first-child { inline-size: 100%; }
+        cap-formfield[data-cap-suggested] > .cap-field-control {
+            --input-background: var(--input-background-suggested);
+            --dropdown-underlay-background: var(--input-background-suggested);
+        }
+        cap-formfield[data-cap-suggested] > .cap-field-control:has(> :is(cap-checkbox, cap-tricheckbox, cap-quadcheckbox, cap-radiobutton, cap-radiogroup,
+    input[type="checkbox"], input[type="radio"], fieldset:has(input[type="radio"]))) {
+            background-color: var(--input-background-suggested);
+            border-radius: var(--radius-sm);
+        }
+        cap-formfield[data-cap-suggested] > .cap-field-control >
+            :is(input:not([type="hidden"], [type="checkbox"], [type="radio"]), select, textarea):not(:disabled, [readonly]) {
+            background-color: var(--input-background-suggested);
+        }
+        cap-formfield[data-cap-suggested] > .cap-field-control > :is(cap-textbox, cap-datepicker, cap-timepicker, cap-datetimepicker) > input,
+        cap-formfield[data-cap-suggested] > .cap-field-control > cap-textarea > textarea,
+        cap-formfield[data-cap-suggested] > .cap-field-control > cap-dropdown > cap-selectshell,
+        cap-formfield[data-cap-suggested] > .cap-field-control > cap-combobox > .cap-combo-shell,
+        cap-formfield[data-cap-suggested] > .cap-field-control > cap-toggle > cap-options,
+        cap-formfield[data-cap-suggested] > .cap-field-control > cap-button > button,
+        cap-formfield[data-cap-suggested] > .cap-field-control > cap-progressbar > cap-content,
+        cap-formfield[data-cap-suggested] > .cap-field-control > cap-radiogroup > fieldset > cap-radiobutton:has(input:checked),
+        cap-formfield[data-cap-suggested] > .cap-field-control >
+            :is(input:not([type="hidden"], [type="checkbox"], [type="radio"]), select, textarea) {
+            anchor-name: --cap-suggestion-edge;
+        }
+        cap-formfield > .cap-field-control:has(cap-error):not(:has(> :is(cap-checkbox, cap-tricheckbox, cap-quadcheckbox, cap-radiobutton, cap-radiogroup,
+    input[type="checkbox"], input[type="radio"], fieldset:has(input[type="radio"])))) {
+            --_cap-suggestion-error-offset: calc(var(--_cap-suggestion-size) + .125rem);
+        }
+        cap-formfield > .cap-field-control > cap-tooltip > .cap-field-suggestion-icon {
+            position: absolute;
+            position-anchor: --cap-suggestion-edge;
+            z-index: 3;
+            inset-block-start: -.375rem;
+            inset-block-start: calc(anchor(start, .25rem) - var(--_cap-suggestion-size) * .625);
+            inset-inline-end: var(--_cap-suggestion-error-offset);
+            inset-inline-end: calc(anchor(end, 0px) - var(--_cap-suggestion-size) / 2 + var(--_cap-suggestion-error-offset));
+            display: grid;
+            place-items: center;
+            inline-size: var(--_cap-suggestion-size);
+            block-size: var(--_cap-suggestion-size);
+            box-sizing: border-box;
+            border-radius: 50%;
+            cursor: help;
+            color: var(--palette-contrast-light, #fff);
+            background-color: color-mix(in srgb, var(--ui-accent-color) 65%, var(--palette-dark));
+        }
+        cap-formfield > .cap-field-control:has(> :is(cap-checkbox, cap-tricheckbox, cap-quadcheckbox, cap-radiobutton, cap-radiogroup,
+    input[type="checkbox"], input[type="radio"], fieldset:has(input[type="radio"]))) > cap-tooltip > .cap-field-suggestion-icon {
+            inset-block-start: calc(50% - var(--_cap-suggestion-size) / 2);
+            inset-block-start: calc(anchor(center, 50%) - var(--_cap-suggestion-size) / 2);
+            inset-inline-end: 0;
+        }
+        cap-formfield .cap-field-suggestion-icon > cap-icon { font-size: calc(var(--status-icon-size, 1rem) * .68); }
+        cap-formfield .cap-field-suggestion-icon:focus-visible {
+            outline: 2px solid var(--focus-color, currentColor);
+            outline-offset: 2px;
+        }
+        @media (forced-colors: active) {
+            cap-formfield > .cap-field-control > cap-tooltip > .cap-field-suggestion-icon {
+                background-color: Canvas;
+                border: 1px solid CanvasText;
+            }
+        }
         cap-formfield .cap-field-help { font-size: .9em; overflow-wrap: anywhere; }
         cap-formfield .cap-field-error { color: var(--error-color); white-space: pre-wrap; overflow-wrap: anywhere; }
 

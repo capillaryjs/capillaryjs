@@ -9,6 +9,7 @@
       --palette-status-negative: #b3261e;
       --palette-status-positive: #287a3c;
       --palette-status-neutral: #64748b;
+      --palette-status-suggested: #d68a00;
 
       /* Preserve the legacy Shiny movement from navy through blue to cyan. */
       --palette-primary-light-mix: #00b9e8;

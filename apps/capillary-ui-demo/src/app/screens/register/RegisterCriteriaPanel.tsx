@@ -15,7 +15,7 @@ export class RegisterCriteriaPanel extends Component<RegisterCriteriaPanelProps>
                     <QuadCheckbox
                         label="Needs approval"
                         valueEmitter={model.registerApprovalFocus}
-                        disabled={live(model.forceDisabled)}
+                        disabled={live(model.controlAvailability)}
                         required={live(model.forceRequired)}
                     />
                     <span>Prioritise or require changes that still need approval.</span>
@@ -24,7 +24,7 @@ export class RegisterCriteriaPanel extends Component<RegisterCriteriaPanelProps>
                     <QuadCheckbox
                         label="High or critical risk"
                         valueEmitter={model.registerHighRiskFocus}
-                        disabled={live(model.forceDisabled)}
+                        disabled={live(model.controlAvailability)}
                         required={live(model.forceRequired)}
                     />
                     <span>Apply one semantic policy to the two highest risk levels.</span>
@@ -33,7 +33,7 @@ export class RegisterCriteriaPanel extends Component<RegisterCriteriaPanelProps>
                     <QuadCheckbox
                         label="External supplier"
                         valueEmitter={model.registerSupplierFocus}
-                        disabled={live(model.forceDisabled)}
+                        disabled={live(model.controlAvailability)}
                         required={live(model.forceRequired)}
                     />
                     <span>Include, prioritise, require, or exclude supplier involvement.</span>
@@ -42,7 +42,7 @@ export class RegisterCriteriaPanel extends Component<RegisterCriteriaPanelProps>
                     <QuadCheckbox
                         label="Already completed"
                         valueEmitter={model.registerCompletedFocus}
-                        disabled={live(model.forceDisabled)}
+                        disabled={live(model.controlAvailability)}
                         required={live(model.forceRequired)}
                     />
                     <span>Control how completed records participate in Register.</span>

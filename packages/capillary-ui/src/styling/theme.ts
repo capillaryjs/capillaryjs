@@ -71,6 +71,7 @@ export const capillaryUiThemeVariableCatalog = Object.freeze([
     variable('--palette-status-negative', 'palette', 'status', 'color', 'Negative status color'),
     variable('--palette-status-positive', 'palette', 'status', 'color', 'Positive status color'),
     variable('--palette-status-neutral', 'palette', 'status', 'color', 'Neutral status color (not the neutral tonal ramp)'),
+    variable('--palette-status-suggested', 'palette', 'status', 'color', 'Suggested value tint anchor (amber by default)'),
 
     variable('--font-family', 'theme', 'typography', 'font', 'UI font stack'),
     variable('--font-size', 'theme', 'typography', 'dimension', 'Base UI font size'),
@@ -100,6 +101,7 @@ export const capillaryUiThemeVariableCatalog = Object.freeze([
     variable('--negative-color', 'theme', 'status', 'color', 'Negative status color', '--palette-status-negative'),
     variable('--positive-color', 'theme', 'status', 'color', 'Positive status color', '--palette-status-positive'),
     variable('--neutral-status-color', 'theme', 'status', 'color', 'Neutral status color', '--palette-status-neutral'),
+    variable('--status-icon-size', 'theme', 'status', 'dimension', 'Shared diameter of field status badges'),
     variable('--error-color', 'theme', 'status', 'color', 'Error state color'),
     variable('--error-contrast', 'theme', 'status', 'color', 'Content on an error surface'),
     variable('--error-control-border', 'theme', 'status', 'border', 'Error control edge'),
@@ -171,6 +173,7 @@ export const capillaryUiThemeVariableCatalog = Object.freeze([
     variable('--input-color', 'theme', 'input', 'color', 'Input content'),
     variable('--input-border', 'theme', 'input', 'border', 'Input border'),
     variable('--input-shadow', 'theme', 'input', 'shadow', 'Input shadow'),
+    variable('--input-background-suggested', 'theme', 'input', 'background', 'Suggested input surface and description tint', '--palette-status-suggested'),
     variable('--input-background-disabled', 'theme', 'input', 'background', 'Disabled input surface'),
     variable('--input-color-disabled', 'theme', 'input', 'color', 'Disabled input content'),
 
