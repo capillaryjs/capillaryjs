@@ -36,6 +36,8 @@ test('Suggested tints existing line inputs in place and preserves their values',
         const {x, y, width, height} = element.getBoundingClientRect()
         return {x, y, width, height}
     }))
+    // The delayed busy label in the Button column can move the adjacent Progress column.
+    await expect(examples.getByRole('button', {name: 'Working…', exact: true})).toBeVisible()
     const boxes = await readControlBoxes()
     const ordinary = await readTint()
     const ordinaryDropdown = await readDropdownTint()
