@@ -6,6 +6,8 @@ Versioning.
 
 ## Unreleased
 
+## 2.0.0 - 2026-12-14
+
 ### Added
 
 - FormField supports an application-owned `suggested` flag with a palette-derived

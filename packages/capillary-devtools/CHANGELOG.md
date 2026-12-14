@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.0.0 - 2026-12-14
+
 ### Changed
 
 - Explain unavailable playback actions, including when a recording is empty
